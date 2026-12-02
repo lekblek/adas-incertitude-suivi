@@ -1,0 +1,125 @@
+{
+  "note": "post hoc, exploratoire ; différences = baseline - appris (positif = appris meilleur)",
+  "sim_hetero_all": {
+    "units": [
+      "hetero",
+      "hetero",
+      "hetero",
+      "hetero",
+      "hetero"
+    ],
+    "err_vs_fixed": {
+      "n_units": 5,
+      "mean_diff": 0.163431378093353,
+      "p_one_sided_better": 0.03125,
+      "p_two_sided": 0.0625,
+      "min_attainable_two_sided": 0.0625
+    },
+    "gap_vs_fixed": {
+      "n_units": 5,
+      "mean_diff": -0.9422222222222236,
+      "p_one_sided_better": 0.8125,
+      "p_two_sided": 0.4375,
+      "min_attainable_two_sided": 0.0625
+    },
+    "err_vs_confidence": {
+      "n_units": 5,
+      "mean_diff": 0.005531250754809225,
+      "p_one_sided_better": 0.3125,
+      "p_two_sided": 0.625,
+      "min_attainable_two_sided": 0.0625
+    },
+    "gap_vs_confidence": {
+      "n_units": 5,
+      "mean_diff": -0.05333333333333323,
+      "p_one_sided_better": 0.6875,
+      "p_two_sided": 0.6875,
+      "min_attainable_two_sided": 0.0625
+    }
+  },
+  "kitti_degraded": {
+    "units": [
+      "0010",
+      "0012",
+      "0014",
+      "0016",
+      "0017"
+    ],
+    "err_vs_fixed": {
+      "n_units": 5,
+      "mean_diff": -1.312215262547017,
+      "p_one_sided_better": 0.6875,
+      "p_two_sided": 0.6875,
+      "min_attainable_two_sided": 0.0625
+    },
+    "gap_vs_fixed": {
+      "n_units": 5,
+      "mean_diff": -0.4117547056947629,
+      "p_one_sided_better": 0.625,
+      "p_two_sided": 0.875,
+      "min_attainable_two_sided": 0.0625
+    },
+    "err_vs_confidence": {
+      "n_units": 5,
+      "mean_diff": -1.3196226152144401,
+      "p_one_sided_better": 0.6875,
+      "p_two_sided": 0.6875,
+      "min_attainable_two_sided": 0.0625
+    },
+    "gap_vs_confidence": {
+      "n_units": 5,
+      "mean_diff": 3.945923480900541,
+      "p_one_sided_better": 0.4375,
+      "p_two_sided": 0.875,
+      "min_attainable_two_sided": 0.0625
+    }
+  },
+  "kitti_all": {
+    "units": [
+      "0010",
+      "0012",
+      "0014",
+      "0016",
+      "0017"
+    ],
+    "err_vs_fixed": {
+      "n_units": 5,
+      "mean_diff": -1.7704736256569404,
+      "p_one_sided_better": 0.6875,
+      "p_two_sided": 0.6875,
+      "min_attainable_two_sided": 0.0625
+    },
+    "gap_vs_fixed": {
+      "n_units": 5,
+      "mean_diff": -3.649689570818164,
+      "p_one_sided_better": 0.75,
+      "p_two_sided": 0.625,
+      "min_attainable_two_sided": 0.0625
+    },
+    "err_vs_confidence": {
+      "n_units": 5,
+      "mean_diff": -2.4216390650368522,
+      "p_one_sided_better": 0.8125,
+      "p_two_sided": 0.4375,
+      "min_attainable_two_sided": 0.0625
+    },
+    "gap_vs_confidence": {
+      "n_units": 5,
+      "mean_diff": 1.836459138803768,
+      "p_one_sided_better": 0.4375,
+      "p_two_sided": 0.875,
+      "min_attainable_two_sided": 0.0625
+    }
+  },
+  "kitti_train_residuals_px": {
+    "n": 5513,
+    "mean_u": -3.8157943816224673,
+    "mean_v": 1.2774635239897723,
+    "std_u": 5.72041723664243,
+    "std_v": 3.998712248885589,
+    "rms_total": 8.056368464054348,
+    "rms_after_removing_mean": 6.979460796556097,
+    "median_abs_u": 4.357660384765609,
+    "median_abs_v": 2.064095877441389
+  }
+}
