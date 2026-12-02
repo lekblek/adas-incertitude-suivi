@@ -16,3 +16,4 @@ frontend/dist/
 frontend/.angular/
 *.egg-info/
 graphify-out/
+results/

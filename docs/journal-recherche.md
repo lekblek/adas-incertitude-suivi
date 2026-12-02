@@ -37,3 +37,6 @@ Ne pas remplacer les entrées antérieures : ajouter une nouvelle entrée datée
 - **C6 – Vitesse** : « sans accès GT » pour le suivi en ligne ; l'évaluation par vitesse n'est faite qu'en simulation.
 
 **Commandes réellement exécutées** : voir `docs/preuve-phases/phase-00.md`.
+
+## 2026-12-02 — Phase 01 simulateur (type : prévu)
+Simulateur implémenté, 8 tests verts, hashes reproductibles (voir `docs/preuve-phases/phase-01.md`). Aucun résultat scientifique. Rappel : q_t latent relie bruit et indices observables ; hypothèse favorable au modèle appris, à signaler dans l'article.
