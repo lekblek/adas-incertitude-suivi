@@ -7,4 +7,4 @@ health OK ; run simulé (3 méthodes dont appris, 120 images, 3 piétons) 202 pu
 `docker compose -f deploy/compose.yaml config` : syntaxe valide.
 
 ## Non vérifié
-Construction et exécution des images Docker (démon non lancé) ; lancement sur machine vierge ; interface via `demo.ps1` dans un navigateur dans cette session (vérifiée en phase 05 avec le même couple API + `ng serve`) ; aucun déploiement public, aucune URL.
+Lancement sur machine vierge ; interface via `demo.ps1` dans un navigateur dans cette session (vérifiée en phase 05 avec le même couple API + `ng serve`) ; aucun déploiement public, aucune URL.

@@ -21,7 +21,7 @@ Trois skills locaux documentés créés (`sci-bibliography-verify`, `sci-paper-b
 - Affiliation, ORCID, financement, conflits d'intérêts : à fournir (auteur : Blek Gedeon ; l'outil d'IA est déclaré comme assistance, non comme auteur).
 - Revue interne simulée ≠ évaluation par les pairs. Aucune revue externe.
 - Faits depuis : plus de graines (60), TOST, correction du biais, annexes hyperparamètres et pseudo-code. Restent non faits : validation croisée par séquence, Q = 300 (optimum d'erreur de validation) avec baselines re-réglées sur l'erreur, plus de séquences KITTI, réconciliation de la config « confiance » (σ0=4, g=1 vs re-calibration), simulation H3 dans le texte, tableau comparatif, FPN/ResNet, espaces insécables à vérifier dans le DOCX, venues des références publiées ultérieurement à confirmer par DOI.
-- Docker non construit ; HOTA non implémenté ; points de contrôle GPU non reproductibles bit à bit.
+- Docker : images construites et `demo_check.py` OK contre l'API conteneurisée (2 déc. 2026) ; HOTA non implémenté ; points de contrôle GPU non reproductibles bit à bit.
 - Lint : 5 avertissements mineurs restants dans `publication/scripts` (hors backend) ; backend : 58 tests passent.
 
 ## Maturité

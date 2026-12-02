@@ -57,8 +57,13 @@ def main() -> int:
     check("chemin arbitraire refusé", s in (404, 422), str(s))
     # audit dépôt : médias tiers et secrets dans les fichiers suivis par Git
     files = subprocess.check_output(["git", "ls-files"], text=True).splitlines()
-    media = [f for f in files if re.search(r"\.(jpg|jpeg|mp4|avi|zip|pt|pth)$", f, re.IGNORECASE)
-             or (f.lower().endswith(".png") and not f.startswith("paper/figures/"))]
+    # autorisés : figures générées (paper/ et publication/), rendus de pages du manuscrit, et les 10 checkpoints
+    # de ~10 Ko du matériel supplémentaire (jamais d'image ni de poids tiers)
+    ok_png = ("paper/figures/", "publication/figures/png/", "publication/reviews/pages/")
+    ok_pt = "publication/supplementary-materials/checkpoints/"
+    media = [f for f in files if (re.search(r"\.(jpg|jpeg|mp4|avi|zip|pth)$", f, re.IGNORECASE))
+             or (f.lower().endswith(".pt") and not f.startswith(ok_pt))
+             or (f.lower().endswith(".png") and not f.startswith(ok_png))]
     check("aucun média/poids/archive suivi par Git (hors figures générées)", not media, str(media))
     pat = re.compile(r"(api[_-]?key|secret|password|token)\s*[:=]\s*['\"][^'\"]{8,}", re.IGNORECASE)
     leaks = []

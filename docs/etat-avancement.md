@@ -16,7 +16,7 @@ Dernière mise à jour : 2026-12-02, après la phase 06 partielle. Dernier commi
 | 08 comparaisons | terminée sur simulation | phase-08.md |
 | 09 stats et figures | terminée sur simulation | phase-09.md |
 | 10 article | terminé (simulation + KITTI, résultats négatifs) | phase-10.md |
-| 12 démo locale | terminée en local (Docker non construit) | phase-12.md |
+| 12 démo locale | terminée ; images Docker construites et vérifiées (2 déc. 2026) | phase-12.md |
 | 11 réplication | partielle (doc écrite, installation propre non testée) | phase-11.md |
 
 ## Environnement

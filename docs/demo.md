@@ -18,8 +18,8 @@ Contrôle santé, création/exécution d'un run, export (manifeste, config, pist
 ## Limites de ressources (déjà codées dans l'API)
 Runs simulés : ≤ 600 images, ≤ 8 piétons ; un seul run actif (429 sinon) ; identifiants validés par expression régulière ; sorties confinées sous `results/` ; aucun envoi de fichier ni chemin arbitraire.
 
-## Docker Compose (optionnel, **non construit ici**)
-`deploy/compose.yaml`, `Dockerfile.backend` (CPU), `Dockerfile.frontend` (nginx), ports liés à `127.0.0.1`, racine en lecture seule, mémoire et CPU plafonnés, `results/` monté en volume (aucun poids ni donnée dans l'image). `docker compose -f deploy/compose.yaml config` valide la syntaxe ; **la construction des images n'a pas été exécutée** (le démon Docker Desktop n'était pas lancé). Après démarrage de Docker : `docker compose -f deploy/compose.yaml up --build`. Le modèle appris n'est disponible dans l'image que si `results/models/r_v1/` existe sur l'hôte.
+## Docker Compose (optionnel ; construit et vérifié le 2 décembre 2026)
+`deploy/compose.yaml`, `Dockerfile.backend` (CPU), `Dockerfile.frontend` (nginx), ports liés à `127.0.0.1`, racine en lecture seule, mémoire et CPU plafonnés, `results/` monté en volume (aucun poids ni donnée dans l'image). `docker compose -f deploy/compose.yaml config` valide la syntaxe ; les images `deploy-api` et `deploy-ui` ont été construites (≈ 3,5 min) et démarrées ; `deploy/demo_check.py` passe contre l'API conteneurisée (santé, run, export, limites, audit) et l'UI répond sur `127.0.0.1:4200` avec proxy vers l'API. Non vérifié : lancement sur machine vierge. Pour relancer : `docker compose -f deploy/compose.yaml up --build`. Le modèle appris n'est disponible dans l'image que si `results/models/r_v1/` existe sur l'hôte.
 
 ## Exposition externe
 Non réalisée et non recommandée sans contrôle d'accès, audit de licences et limites supplémentaires (étape 12 de la feuille de route). KITTI (CC BY-NC-SA 3.0) ne doit jamais être servi.
