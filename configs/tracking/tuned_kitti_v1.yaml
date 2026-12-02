@@ -1,0 +1,28 @@
+checkpoint_sha256:
+  model_seed11.pt: 7ae1a7b7276b4b124d407b70fc4acd561432315840f769dc84e04630252e1028
+  model_seed23.pt: abc9c4b04e8535550f8c00cd955389af8226a5cdc6d4d724aca026652ee27638
+  model_seed37.pt: e1ec27a0f7ac13237bf5897887d1eae2ea7cbfa1b5083f26a8a4c239730642ff
+  model_seed53.pt: 20d7b5be9f27668d2da707b8164e257c15dc05a426b5c4b776f46d14a00fd0d3
+  model_seed71.pt: 418ddab3d28e963e1eb80b7dd4f76851c6a2550321359ae07d46d42824c1063b
+confidence:
+  gain: 1.0
+  sigma_px: 4.0
+degraded_rule: occlusion KITTI >= 2 OU score < p25 validation
+degraded_score_threshold: 0.974
+fixed:
+  sigma_px: 6.0
+learned_checkpoints:
+  '11': results\models\kitti_v1\model_seed11.pt
+  '23': results\models\kitti_v1\model_seed23.pt
+  '37': results\models\kitti_v1\model_seed37.pt
+  '53': results\models\kitti_v1\model_seed53.pt
+  '71': results\models\kitti_v1\model_seed71.pt
+tracker:
+  kalman:
+    p0_std:
+    - 10.0
+    - 10.0
+    - 60.0
+    - 60.0
+    q: 30000.0
+  max_gap: 5
