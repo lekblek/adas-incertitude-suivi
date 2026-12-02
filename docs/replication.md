@@ -39,7 +39,8 @@ Le bandeau « SIMULATION » est permanent. Les runs sont écrits sous `results/r
 Les checkpoints et `results/` ne sont pas versionnés ; les SHA-256 attendus sont dans `configs/protocol/experiments_v1.yaml`. Les exports qui fondent l'article sont dans `paper/tables/` et `paper/figures/`. Relancer le test produit un nouveau run : la valeur de référence reste le run `6c1c41e33bf46acb` du journal.
 
 ## Données réelles (KITTI Tracking)
-1. Télécharger (compte KITTI, licence CC BY-NC-SA 3.0, non redistribuable) `data_tracking_image_2.zip` et `data_tracking_label_2.zip`, extraire les dossiers `training/` vers `dataaw\kitti\` (`training\image_02\<seq>\*.png`, `training\label_02\<seq>.txt`).
+1. Télécharger (compte KITTI, licence CC BY-NC-SA 3.0, non redistribuable) `data_tracking_image_2.zip` et `data_tracking_label_2.zip`, extraire les dossiers `training/` vers `data
+aw\kitti\` (`training\image_02\<seq>\*.png`, `training\label_02\<seq>.txt`).
 2. Pipeline (ordre ; le test est scellé, une seule exécution documentée : run e7ff2fb0c26c32e2) :
 ```powershell
 .\.venv\Scripts\python.exe -m adas_uncertainty.cli prepare-kitti        # audit + splits_v2 si absent
