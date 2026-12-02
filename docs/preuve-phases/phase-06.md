@@ -24,3 +24,7 @@ Les commandes `detect-kitti`, `train-kitti`, `evaluate-kitti` ne sont **pas** en
 
 ## Limites
 Aucune donnée réelle lue. Le seuil IoU de 0,5 et la règle d'occlusion sont des choix a priori, modifiables sur la validation seulement.
+
+## Mise à jour (KITTI fourni par l'utilisateur) — phases 06 à 09 sur données réelles
+KITTI Tracking (image_02, label_02) extrait dans `data/raw/kitti/training/`. Audit : `prepare-kitti`. Le split v1 était inexploitable (4 séquences de test utilisables, 23 trajectoires d'entraînement) : **amendement pré-résultat** `splits_v2` (comptages seuls, journal) : test 0010, 0012, 0014, 0016, 0017 ; validation 0001, 0002, 0015 ; train 0000, 0004, 0007, 0009, 0011, 0013, 0019. Détection (`detect-kitti`, 15 séquences, 5 731 images, 34 591 détections). `train-kitti` (réglage validation, MLP 5 graines sur train, ablations), protocole `experiments_kitti_v1.yaml` scellé au commit d3bfd3a, `evaluate-kitti --split test --confirm-sealed` (run e7ff2fb0c26c32e2), `analyze-kitti`.
+Résultat : **H1 non soutenue** (voir journal et `paper/tables/kitti_test_*`). Limites : 5 séquences de test (32 trajectoires), 3 de validation, Q au bord de la grille, association verrouillée par oracle GT, HOTA non implémenté, vitesse GT proxy.

@@ -11,7 +11,7 @@ Dernière mise à jour : 2026-12-02, après la phase 06 partielle. Dernier commi
 | 03 détecteur figé | partielle (chaîne OK, clip réel en attente KITTI) | `phase-03.md` |
 | 04 API FastAPI | terminée | `phase-04.md` |
 | 05 Angular | terminée (simulation, runs ; réel = écran vide) | phase-05.md |
-| 06 KITTI + split | partielle : split scellé, lecture/appariement testés ; données absentes | phase-06.md |
+| 06 KITTI + split | terminée (split v2 amendé avant résultat) ; H1 réel : non soutenue | phase-06.md |
 | 07 R appris | terminée sur simulation (réel : attente KITTI) | phase-07.md |
 | 08 comparaisons | terminée sur simulation | phase-08.md |
 | 09 stats et figures | terminée sur simulation | phase-09.md |
