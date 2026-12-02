@@ -1,0 +1,112 @@
+ablation_checkpoint_sha256: {}
+checkpoint_paths:
+  model_seed11.pt: results\models\r_v1\model_seed11.pt
+  model_seed23.pt: results\models\r_v1\model_seed23.pt
+  model_seed37.pt: results\models\r_v1\model_seed37.pt
+  model_seed53.pt: results\models\r_v1\model_seed53.pt
+  model_seed71.pt: results\models\r_v1\model_seed71.pt
+checkpoint_sha256:
+  model_seed11.pt: dfb535bf1736bce4d68e45c4d73c40b416a2a91906d50e77f8bead9a806d0713
+  model_seed23.pt: f7df741bbb244ff33a006a73fb461c9f8dff020b1397b72fea06525f91ffaa31
+  model_seed37.pt: 195dae911832e406f3cd1bf25db5531049a9a89bcf65fc0e68dbf0498689a5cc
+  model_seed53.pt: 6d1d678474114f5b19f1a2b6bf6b37608892aa5821d53d31f71f8f3145c19e85
+  model_seed71.pt: c8616fb1fd4ba86b2767e4a17a5ac25a314d0e53f37def6406694ab10123295a
+extension_note: "E1 : graines nouvelles 3001-3060, hetero seul ; mod\xE8les et r\xE9\
+  glages identiques au protocole scell\xE9 v1-sim."
+h2_primary_scenario: hetero
+h3: "IDF1 et ID switches du mode online (HOTA non impl\xE9ment\xE9, \xE9cart consign\xE9\
+  )"
+parent_protocol: configs/protocol/experiments_v1.yaml
+sealed_by: voir git log de ce fichier
+sim:
+  scenarios:
+  - hetero
+  test_seeds:
+  - 3001
+  - 3002
+  - 3003
+  - 3004
+  - 3005
+  - 3006
+  - 3007
+  - 3008
+  - 3009
+  - 3010
+  - 3011
+  - 3012
+  - 3013
+  - 3014
+  - 3015
+  - 3016
+  - 3017
+  - 3018
+  - 3019
+  - 3020
+  - 3021
+  - 3022
+  - 3023
+  - 3024
+  - 3025
+  - 3026
+  - 3027
+  - 3028
+  - 3029
+  - 3030
+  - 3031
+  - 3032
+  - 3033
+  - 3034
+  - 3035
+  - 3036
+  - 3037
+  - 3038
+  - 3039
+  - 3040
+  - 3041
+  - 3042
+  - 3043
+  - 3044
+  - 3045
+  - 3046
+  - 3047
+  - 3048
+  - 3049
+  - 3050
+  - 3051
+  - 3052
+  - 3053
+  - 3054
+  - 3055
+  - 3056
+  - 3057
+  - 3058
+  - 3059
+  - 3060
+  train_seeds:
+  - 1001
+  - 1002
+  - 1003
+  - 1004
+  - 1005
+  - 1006
+  - 1007
+  - 1008
+  - 1009
+  - 1010
+  - 1011
+  - 1012
+  val_seeds:
+  - 2001
+  - 2002
+  - 2003
+  - 2004
+thresholds:
+  bootstrap_B: 10000
+  bootstrap_seed: 20261202
+  gain_min: 0.05
+  gap_min_pp: 2.0
+  min_units: 5
+  miss_max_pp: 2.0
+tuned_config: configs\tracking\tuned_v1.yaml
+tuned_config_sha256: 2a69ce2610792deb8731bb742e7f25d14b5777985af0d639c643761598f94c7c
+version: v1-sim-ext
