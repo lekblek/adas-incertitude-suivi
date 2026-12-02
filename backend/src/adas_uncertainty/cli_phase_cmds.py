@@ -69,7 +69,46 @@ def _cmd_analyze(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_prepare_kitti(args: argparse.Namespace) -> int:
+    import json
+
+    from adas_uncertainty.data.kitti import (
+        SEQUENCE_IDS,
+        KittiError,
+        audit,
+        load_sequence,
+        split_manifest,
+    )
+
+    root = Path(args.root)
+    if not root.is_dir():
+        print(f"KITTI absent : {root} n'existe pas. Procédure : voir data/README.md "
+              "(télécharger image_02 et label_02 du jeu KITTI Tracking, licence non commerciale, "
+              "les placer sous data/raw/kitti/training/).")
+        return 2
+    manifest = split_manifest()
+    audits = []
+    try:
+        for sid in SEQUENCE_IDS:
+            audits.append(audit(load_sequence(root, sid)))
+    except KittiError as e:
+        print(f"Erreur KITTI : {e}")
+        return 2
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps({"split": manifest, "audit": audits}, indent=2, sort_keys=True), encoding="utf-8")
+    for sp, ids in manifest["split"].items():
+        el = sum(a["eligible_tracks_h25_run5"] for a in audits if a["seq_id"] in ids)
+        print(f"{sp}: {len(ids)} séquences, {el} trajectoires éligibles")
+    print("audit écrit :", out)
+    return 0
+
+
 def register(sub: Any) -> None:
+    pk = sub.add_parser("prepare-kitti", help="auditer KITTI local et figer le manifeste (sans métrique)")
+    pk.add_argument("--root", default="data/raw/kitti/training")
+    pk.add_argument("--out", default="data/interim/kitti_audit.json")
+    pk.set_defaults(func=_cmd_prepare_kitti)
     an = sub.add_parser("analyze", help="statistiques et figures d'un run d'évaluation")
     an.add_argument("--run-id", required=True)
     an.add_argument("--protocol", default="configs/protocol/experiments_v1.yaml")

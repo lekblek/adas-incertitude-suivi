@@ -39,3 +39,21 @@ def from_simulation(out: SimOutput, names: Sequence[str]) -> SeqData:
             dets.append(d)
     X = feature_matrix(dets, names)
     return SeqData(out.scene.scene_id, X, np.array(resid).reshape(-1, 2), {"false_positive": n_fp})
+
+
+def from_real(out: object, names: Sequence[str]) -> SeqData:
+    """Résidus (détection - GT) d'une séquence réelle appariée (RealOutput), train/validation seulement."""
+    states = out.states_array()  # type: ignore[attr-defined]
+    dets, resid = [], []
+    n_fp = 0
+    for t, frame in enumerate(out.scene.detections):  # type: ignore[attr-defined]
+        for d in frame:
+            p = out.ground_truth.oracle_assoc[t][d.detection_id]  # type: ignore[attr-defined]
+            if p < 0:
+                n_fp += 1
+                continue
+            x1, y1, x2, y2 = d.bbox_xyxy_px
+            resid.append([(x1 + x2) / 2 - states[p, t, 0], (y1 + y2) / 2 - states[p, t, 1]])
+            dets.append(d)
+    X = feature_matrix(dets, names)
+    return SeqData(out.scene.scene_id, X, np.array(resid).reshape(-1, 2), {"false_positive": n_fp})  # type: ignore[attr-defined]

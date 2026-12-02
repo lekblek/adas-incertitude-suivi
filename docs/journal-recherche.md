@@ -75,3 +75,6 @@ Run 6c1c41e33bf46acb (commit de scellement 04886c9), une seule exécution. **H2 
 
 ## 2026-12-02 — Phase 05 interface Angular (type : prévu)
 Application créée et vérifiée (9 tests Vitest, build, essai navigateur avec API réelle, clavier, rechargement par run_id). L'API sert désormais les réglages validés (tuned_v1.yaml) ; deux endpoints ajoutés (liste des runs, vérité terrain artificielle des runs simulés). Aucun résultat scientifique nouveau.
+
+## 2026-12-02 — Phase 06 partielle : split scellé, lecture et appariement KITTI (type : prévu)
+Split par identifiants seuls (aucune image ni annotation lue) : fichier `configs/protocol/splits_v1.json`, sha256 e706a3c9…ab036a ; test = 0002, 0014, 0015, 0018, 0019. Code de lecture, audit et appariement testés sur un jeu synthétique. KITTI absent : aucune donnée réelle utilisée, H1 non évaluée. Les commandes de pipeline réel restent à écrire et à valider une fois les données disponibles (voir phase-06.md).
