@@ -46,3 +46,6 @@ Kalman (Joseph, Cholesky, erreurs explicites), providers `fixed` et `confidence`
 
 ## 2026-12-02 — Phase 03 détecteur (type : pré-test, décision)
 Décision : détecteur gelé = torchvision Faster R-CNN R50-FPN COCO_V1, personne, seuil 0,3 ; cache unique par séquence, hashé. Chaîne validée sur images synthétiques (0 détection, non représentatif). Piétons réels : attente de KITTI. Statut « partiellement terminée ».
+
+## 2026-12-02 — Phase 04 API (type : prévu)
+API v1 implémentée et testée (33 tests), OpenAPI exporté. Correction trouvée en test : collision de clés `mode` dans tracks.jsonl (association vs état) → clé `association`. Aucun résultat scientifique.

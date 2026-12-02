@@ -1,6 +1,11 @@
-"""Exécution d'un run de simulation : mêmes observations pour toutes les méthodes."""
+"""Exécution d'un run de simulation : mêmes observations pour toutes les méthodes.
+
+Le moteur est pur Python (aucune dépendance HTTP) : la CLI et l'API l'appellent tous deux.
+"""
 from __future__ import annotations
 
+import csv
+import io
 import json
 import platform
 import subprocess
@@ -22,7 +27,8 @@ from adas_uncertainty.tracking.providers import ConfidenceR, FixedR, RProvider
 
 def git_sha() -> str:
     try:
-        return subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+        return subprocess.check_output(["git", "rev-parse", "HEAD"], text=True,
+                                       stderr=subprocess.DEVNULL).strip()
     except Exception:  # noqa: BLE001 - dépôt absent : on le consigne
         return "unknown"
 
@@ -50,10 +56,8 @@ def tracker_params(cfg: dict[str, Any]) -> TrackerParams:
     return TrackerParams(kalman=kp, **rest)
 
 
-def run_on_scene(
-    out: SimOutput, cfg: dict[str, Any]
-) -> dict[str, dict[str, Any]]:
-    """Retourne pour chaque méthode et mode : records + métriques (locked)."""
+def run_on_scene(out: SimOutput, cfg: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """Pour chaque méthode : records locked/online + métriques locked."""
     params = tracker_params(cfg)
     thr = cfg.get("degraded_score_threshold", 0.0)
     res: dict[str, dict[str, Any]] = {}
@@ -100,6 +104,64 @@ def plot_run(out: SimOutput, res: dict[str, dict[str, Any]], path: Path, ped: in
     plt.close(fig)
 
 
+METRIC_COLS = ["n_tracks", "n_eligible_frames", "n_pred_frames", "n_miss_frames", "miss_rate",
+               "mean_l2", "rmse", "cov95", "coverage_gap_pp", "nll", "vel_rmse", "mean_l2_penalized"]
+
+
+def metrics_csv(metrics: dict[str, dict[str, dict[str, dict[str, float]]]]) -> str:
+    """metrics[scene][method][subset] -> CSV long avec dénominateurs."""
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator="\n")
+    w.writerow(["scene_id", "method", "subset", *METRIC_COLS])
+    for sc, by_m in sorted(metrics.items()):
+        for m, by_s in sorted(by_m.items()):
+            for s, vals in sorted(by_s.items()):
+                w.writerow([sc, m, s, *[vals.get(c, "") for c in METRIC_COLS]])
+    return buf.getvalue()
+
+
+def execute(outs: list[SimOutput], exp: dict[str, Any], sim_cfgs: list[dict[str, Any]],
+            out_root: Path) -> Path:
+    """Exécute et persiste un run. run_id = hash(config complète) : idempotent."""
+    full = {"experiment": exp, "simulations": sim_cfgs}
+    run_id = config_hash(full)[:16]
+    run_dir = out_root / run_id
+    all_metrics: dict[str, Any] = {}
+    lines: list[str] = []
+    obs_hashes: dict[str, str] = {}
+    first_res: dict[str, dict[str, Any]] | None = None
+    for out in outs:
+        res = run_on_scene(out, exp)
+        first_res = first_res or res
+        obs_hashes[out.scene.scene_id] = observations_hash(out.scene)
+        all_metrics[out.scene.scene_id] = {m: e["metrics_locked"] for m, e in res.items()}
+        for m, e in res.items():
+            for mode in ("locked", "online"):
+                for r in e.get(mode, []):
+                    lines.append(canonical_json(
+                        {"scene_id": out.scene.scene_id, "method": m, "association": mode, **r.__dict__}))
+    atomic_write_text(run_dir / "tracks.jsonl", "\n".join(lines) + "\n")
+    atomic_write_text(run_dir / "metrics.json", json.dumps(all_metrics, indent=2, sort_keys=True))
+    atomic_write_text(run_dir / "metrics.csv", metrics_csv(all_metrics))
+    atomic_write_text(run_dir / "config.json", canonical_json(full))
+    atomic_write_text(run_dir / "warnings.json", json.dumps(
+        ["Mode locked = oracle de diagnostic (GT utilisée pour l'association), "
+         + "ne pas le présenter comme performance opérationnelle."]))
+    atomic_write_text(run_dir / "README-results.md",
+                      "# Résultats\n\nPositions en pixels (centres de boîtes), vitesses en px/s. "
+                      "Voir manifest.json et warnings.json.\n")
+    manifest = {
+        "run_id": run_id, "config_hash": config_hash(full), "git_sha": git_sha(),
+        "observations_hash": obs_hashes, "methods": list(exp["methods"]), "status": "succeeded",
+        "versions": {"python": sys.version.split()[0], "numpy": np.__version__,
+                     "platform": platform.platform()},
+    }
+    atomic_write_text(run_dir / "manifest.json", json.dumps(manifest, indent=2, sort_keys=True))
+    if first_res is not None:
+        plot_run(outs[0], first_res, run_dir / "trajectoire.png")
+    return run_dir
+
+
 def run_from_config(config_path: Path, out_root: Path) -> Path:
     cfg = yaml.safe_load(config_path.read_text(encoding="utf-8"))
     sim_cfg = SimConfig.model_validate(
@@ -107,28 +169,4 @@ def run_from_config(config_path: Path, out_root: Path) -> Path:
     )
     if "seed" in cfg:
         sim_cfg = sim_cfg.model_copy(update={"seed": cfg["seed"]})
-    out = generate(sim_cfg)
-    full = {"experiment": cfg, "simulation": sim_cfg.model_dump(mode="json")}
-    run_id = config_hash(full)[:16]
-    run_dir = out_root / run_id
-    res = run_on_scene(out, cfg)
-    obs_hash = observations_hash(out.scene)
-    lines = []
-    for m, e in res.items():
-        for mode in ("locked", "online"):
-            for r in e.get(mode, []):
-                lines.append(canonical_json({"method": m, "mode": mode, **r.__dict__}))
-    atomic_write_text(run_dir / "tracks.jsonl", "\n".join(lines) + "\n")
-    metrics = {m: e["metrics_locked"] for m, e in res.items()}
-    atomic_write_text(run_dir / "metrics.json", json.dumps(metrics, indent=2, sort_keys=True))
-    atomic_write_text(run_dir / "config.json", canonical_json(full))
-    manifest = {
-        "run_id": run_id, "config_hash": config_hash(full), "git_sha": git_sha(),
-        "observations_hash": obs_hash, "methods": list(res), "status": "succeeded",
-        "versions": {"python": sys.version.split()[0], "numpy": np.__version__,
-                     "platform": platform.platform()},
-        "note": "Mode locked = oracle de diagnostic (GT utilisée pour l'association).",
-    }
-    atomic_write_text(run_dir / "manifest.json", json.dumps(manifest, indent=2, sort_keys=True))
-    plot_run(out, res, run_dir / "trajectoire.png")
-    return run_dir
+    return execute([generate(sim_cfg)], cfg, [sim_cfg.model_dump(mode="json")], out_root)
