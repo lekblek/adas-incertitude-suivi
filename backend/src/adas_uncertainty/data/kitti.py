@@ -40,6 +40,41 @@ def split_manifest() -> dict:
     return body
 
 
+HEAVY_MIN_TRACKS = 9  # séquence « riche » : >= 9 trajectoires éligibles (seuil fixé avant le tirage)
+
+
+def compute_split_v2(eligible: dict[str, int], seed: int = SPLIT_SEED) -> dict[str, list[str]]:
+    """Split v2 (amendement pré-résultat du 2026-12-02), fondé sur des COMPTAGES d'audit uniquement.
+
+    Séquences sans trajectoire éligible : écartées (inutilisables). Les autres sont stratifiées en
+    « riches » (>= 9 trajectoires) et « légères » ; dans chaque strate, tri par sha256("v2:<seed>:<id>").
+    Riches (5) : 2 test, 1 validation, 2 train. Légères (10) : 3 test, 2 validation, 5 train.
+    """
+    used = sorted(i for i, n in eligible.items() if n > 0)
+    key = lambda i: hashlib.sha256(f"v2:{seed}:{i}".encode()).hexdigest()
+    heavy = sorted((i for i in used if eligible[i] >= HEAVY_MIN_TRACKS), key=key)
+    light = sorted((i for i in used if eligible[i] < HEAVY_MIN_TRACKS), key=key)
+    if len(heavy) != 5 or len(light) != 10:
+        raise KittiError(f"strates inattendues : {len(heavy)} riches, {len(light)} légères (attendu 5 et 10)")
+    return {
+        "test": sorted(heavy[:2] + light[:3]),
+        "validation": sorted(heavy[2:3] + light[3:5]),
+        "train": sorted(heavy[3:] + light[5:]),
+        "unused_no_eligible_pedestrian": sorted(i for i in eligible if eligible[i] == 0),
+    }
+
+
+def split_manifest_v2(eligible: dict[str, int]) -> dict:
+    split = compute_split_v2(eligible)
+    body = {"version": "splits_v2", "supersedes": "splits_v1", "seed": SPLIT_SEED,
+            "reason": "splits_v1 donnait 4 séquences de test utilisables (0018 sans piéton, 0019 = 62/76 trajectoires) "
+                      "et 23 trajectoires d'entraînement ; amendement avant toute métrique de méthode, fondé sur des comptages",
+            "eligible_counts": {k: eligible[k] for k in sorted(eligible)}, "heavy_min_tracks": HEAVY_MIN_TRACKS,
+            "split": split, "dev_subset": sorted(split["train"])[:2]}
+    body["sha256"] = hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()
+    return body
+
+
 @dataclass
 class GtBox:
     frame: int

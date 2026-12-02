@@ -17,3 +17,6 @@ frontend/.angular/
 *.egg-info/
 graphify-out/
 results/
+
+# archives de jeux de donnees (licence non commerciale, jamais versionnees)
+data/*.zip

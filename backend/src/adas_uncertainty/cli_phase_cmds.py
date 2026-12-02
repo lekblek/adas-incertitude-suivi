@@ -77,7 +77,6 @@ def _cmd_prepare_kitti(args: argparse.Namespace) -> int:
         KittiError,
         audit,
         load_sequence,
-        split_manifest,
     )
 
     root = Path(args.root)
@@ -86,7 +85,6 @@ def _cmd_prepare_kitti(args: argparse.Namespace) -> int:
               "(télécharger image_02 et label_02 du jeu KITTI Tracking, licence non commerciale, "
               "les placer sous data/raw/kitti/training/).")
         return 2
-    manifest = split_manifest()
     audits = []
     try:
         for sid in SEQUENCE_IDS:
@@ -94,10 +92,20 @@ def _cmd_prepare_kitti(args: argparse.Namespace) -> int:
     except KittiError as e:
         print(f"Erreur KITTI : {e}")
         return 2
+    from adas_uncertainty.data.kitti import split_manifest_v2
+
+    eligible = {a["seq_id"]: a["eligible_tracks_h25_run5"] for a in audits}
+    manifest = split_manifest_v2(eligible)
+    v2 = Path("configs/protocol/splits_v2.json")
+    if not v2.exists():  # le split scellé n'est jamais réécrit
+        v2.write_text(json.dumps(manifest, indent=2, sort_keys=True), encoding="utf-8")
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps({"split": manifest, "audit": audits}, indent=2, sort_keys=True), encoding="utf-8")
     for sp, ids in manifest["split"].items():
+        if sp.startswith("unused"):
+            print("écartées (sans piéton éligible):", ids)
+            continue
         el = sum(a["eligible_tracks_h25_run5"] for a in audits if a["seq_id"] in ids)
         print(f"{sp}: {len(ids)} séquences, {el} trajectoires éligibles")
     print("audit écrit :", out)

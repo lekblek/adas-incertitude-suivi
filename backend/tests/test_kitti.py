@@ -106,3 +106,18 @@ def test_evaluate_locked_runs_on_real_like_output(tmp_path) -> None:
     m = evaluate_locked(out, rec, 0.5)
     assert m["all"]["n_eligible_frames"] == 20 and m["degraded"]["n_eligible_frames"] == 2
     assert m["all"]["miss_rate"] == 0.0
+
+
+def test_split_v2_committed_file_matches_rule_and_is_valid() -> None:
+    import json
+    from pathlib import Path
+
+    from adas_uncertainty.data.kitti import split_manifest_v2
+
+    f = Path(__file__).resolve().parents[2] / "configs" / "protocol" / "splits_v2.json"
+    m = json.loads(f.read_text(encoding="utf-8"))
+    assert split_manifest_v2(m["eligible_counts"]) == m
+    sp = m["split"]
+    used = sp["train"] + sp["validation"] + sp["test"]
+    assert len(used) == len(set(used)) == 15 and (len(sp["test"]), len(sp["validation"]), len(sp["train"])) == (5, 3, 7)
+    assert all(m["eligible_counts"][i] > 0 for i in used)
