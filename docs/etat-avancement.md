@@ -36,3 +36,6 @@ Phase 06 : KITTI Tracking (images caméra gauche + labels + calib/oxts si besoin
 ## Notes d'implémentation
 - Écrire les fichiers avec l'outil Write (les gros heredocs shell ont échoué une fois).
 - `results/` non versionné ; les exports finaux utiles iront dans `paper/`.
+
+## Clôture (2 déc. 2026)
+Projet clos. Voir `docs/suite-optionnelle.md` pour les pistes optionnelles et la reprise.

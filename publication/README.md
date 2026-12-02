@@ -1,6 +1,6 @@
 # Publication — manuscrit scientifique (FR / EN)
 
-Version de travail, **non soumise**. Auteurs, affiliations, financement et conflits d'intérêts sont à renseigner par les auteurs.
+Version de travail, **non soumise** ; projet clos (suite optionnelle : `../docs/suite-optionnelle.md`). Auteurs, affiliations, financement et conflits d'intérêts sont à renseigner par les auteurs.
 L'article d'origine `paper/article.md` est conservé tel quel.
 
 ## Livrables
