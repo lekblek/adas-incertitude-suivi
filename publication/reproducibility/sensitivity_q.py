@@ -14,7 +14,6 @@ from pathlib import Path
 
 import numpy as np
 import yaml
-
 from adas_uncertainty.evaluation.basic import evaluate_locked
 from adas_uncertainty.learning.infer import LearnedR
 from adas_uncertainty.pipeline_kitti import SEEDS, load_outputs
@@ -33,7 +32,7 @@ def metrics(outs, prov, q, p0, thr):
     params = TrackerParams(kalman=KalmanParams(q=q, p0_std=tuple(p0)), max_gap=5)
     res = [evaluate_locked(o, run_tracker(o.scene, prov, params, "locked", o.ground_truth.oracle_assoc), thr)["all"]
            for o in outs]
-    g = lambda k: float(np.nanmean([r[k] for r in res]))  # noqa: E731
+    g = lambda k: float(np.nanmean([r[k] for r in res]))
     return {"err": g("mean_l2"), "gap": g("coverage_gap_pp"), "nll": g("nll")}
 
 
@@ -42,7 +41,7 @@ def run_domain(name, outs, thr, tuned, ckpt_dir):
     p0 = tuned["tracker"]["kalman"]["p0_std"]
     rows = []
     for q in QS:
-        best_f = min(((metrics(outs, FixedR(s), q, p0, thr)["nll"], s) for s in (2.0, 3.0, 4.0, 6.0, 8.0, 12.0)))
+        best_f = min((metrics(outs, FixedR(s), q, p0, thr)["nll"], s) for s in (2.0, 3.0, 4.0, 6.0, 8.0, 12.0))
         best_c = min(((metrics(outs, ConfidenceR(s0, g), q, p0, thr)["nll"], (s0, g))
                       for s0, g in itertools.product((1.5, 2.0, 3.0, 4.0, 6.0), (0.0, 1.0, 2.0, 4.0))))
         m = {"fixed": metrics(outs, FixedR(best_f[1]), q, p0, thr),

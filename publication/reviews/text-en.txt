@@ -1,0 +1,512 @@
+Learned Measurement Covariance in a Kalman Filter for 2D
+     Pedestrian Tracking: A Controlled, Pre-Registered
+Evaluation with Negative Results in Simulation and on KITTI
+                           Blek Gedeon [affiliation and ORCID to be provided]
+                               2 December 2026 — working draft, not submitted
+
+Keywords: Kalman filter; measurement covariance; aleatoric uncertainty; pedestrian tracking; calibration;
+pre-registered evaluation; negative result.
+
+Abstract
+Background. In Kalman-filter pedestrian tracking, the measurement covariance R is usually a global
+tuning constant. Letting R depend on per-detection quality is an old idea, yet its practical value for 2D
+image-plane tracking has, to our knowledge, not been settled by a controlled, pre-registered evaluation.
+Objective. We test whether a small MLP (two hidden layers of 32 units) that predicts two measurement
+variances from causal detection cues (score, relative box size and position, sharpness, brightness) improves
+position error and calibration over a fixed R and a score-based R. Methods. Three constant-velocity
+Kalman filters share detections, motion model, Q and P₀; only R differs. Evaluation uses oracle-locked
+association on simulated scenes (hypothesis H2) and on five held-out KITTI Tracking sequences
+(hypothesis H1). Protocols, thresholds and tuning were frozen (dated journal, Git commit, file hashes)
+before any test data were read; the primary test metrics were read once per domain, and the additional
+analyses on test data are labelled exploratory. Results. In heteroscedastic simulation the mean error is
+3.246, 3.088 and 3.083 px for fixed, confidence and learned R; the learned model’s gain over the best
+baseline is 0.18 % against a 5 % threshold. On KITTI (degraded subset, 32 trajectories) the errors are 7.03,
+7.02 and 8.34 px: the learned model is nominally worse (−18.8 %, intervals including 0). Neither H2 nor
+H1 is supported. Conclusions. Under this protocol, predicting R from detection cues brings no pre-
+registered benefit, for the very large process noise selected on validation; on KITTI the negative sign rests
+on a single two-track sequence (§6.3). Small samples (five units per domain), a large process noise Q
+(validation optimum at the grid edge on KITTI) and a box-convention bias in KITTI annotations limit the
+scope of this finding. Nothing here concerns in-vehicle use.
+
+Résumé
+Contexte. Dans un suivi de piétons fondé sur un filtre de Kalman, la covariance de mesure R est le plus
+souvent un réglage global. Faire dépendre R de la qualité de chaque détection est une idée ancienne ; sa
+valeur pratique dans un suivi image 2D n’a toutefois pas, à notre connaissance, été établie par une
+évaluation contrôlée et pré-enregistrée. Question. Un petit réseau (MLP à deux couches de 32 unités) qui
+prédit deux variances de mesure à partir d’indices causaux de la détection (score, taille et position relatives
+de la boîte, netteté, luminosité) améliore-t-il l’erreur de position et la calibration par rapport à un R fixe ou
+à un R fonction du score ? Méthode. Trois filtres de Kalman à vitesse constante partagent détections,
+modèle de mouvement, Q et P₀ ; seul R diffère. L’évaluation, en association verrouillée par oracle, porte
+sur des scènes simulées (hypothèse H2) et sur cinq séquences de test de KITTI Tracking (hypothèse H1).
+Protocoles, seuils et réglages ont été figés avant la lecture du test ; les métriques primaires de test n’ont été
+lues qu’une fois par domaine, les analyses supplémentaires sur le test étant signalées comme exploratoires.
+Résultats. En simulation hétéroscédastique, l’erreur moyenne est de 3,25 px (R fixe), 3,09 px (R confiance)
+et 3,08 px (R appris) ; le gain de l’appris sur la meilleure baseline est de 0,18 % pour un seuil de 5 %. Sur
+KITTI (sous-ensemble dégradé, 32 trajectoires), l’erreur est de 7,03, 7,02 et 8,34 px : l’appris est moins bon
+(−18,8 %). H2 et H1 ne sont pas soutenues. Conclusion. Dans ce cadre, prédire R à partir d’indices de
+détection n’apporte pas de bénéfice pré-enregistré, pour le bruit de processus très élevé retenu sur la
+validation ; sur KITTI, le signe négatif repose sur une seule séquence de deux trajectoires (§6.3) ; l’effectif
+réduit (cinq unités par domaine), un bruit de processus Q élevé (optimum de validation au bord de la grille
+
+
+
+                                                       1
+sur KITTI) et un biais de convention des boîtes KITTI limitent la portée de ce résultat. Aucune conclusion
+ne concerne l’usage embarqué.
+
+1. Introduction
+Tracking-by-detection, in the line of SORT [1] and Deep SORT [2], relies on a Kalman filter [3] whose
+measurement covariance R encodes how much each detection is trusted. In practice R is often a constant,
+although detection quality varies strongly with occlusion, apparent size, blur and lighting [4]. A detection-
+dependent covariance helps only if it reflects the true error; if miscalibrated it is harmful, because the
+Kalman gain amplifies overconfidence. The question is delicate on real data, where the “true” centre of a
+pedestrian depends on annotation conventions.
+We ask a deliberately narrow question: in 2D pixel-space tracking, does predicting R with a small network
+improve, against thresholds fixed before testing, position error and calibration relative to two reasonable
+references? All outputs are box centres in pixels; nothing is converted to metres or physical speeds.
+Contributions. (i) A test bed in which a single factor varies (R), with detections, Q, P₀ and motion model
+strictly shared, a numerically controlled covariance, and explicit handling of frames without detection. (ii)
+A pre-registered protocol sealed by fingerprints (commit, hashes of checkpoints, split and detection caches),
+applied to two domains: simulation and KITTI. (iii) Two negative results, reported with sample sizes,
+denominators and uncertainty, and accompanied by analyses explicitly labelled exploratory. We claim no
+novelty of principle: predicting measurement covariances from cues has precedents (Section 2).
+
+2. Scientific background and related work
+Adaptive noise estimation. Identifying the noise covariances of a Kalman filter is a classical problem [5].
+Recent approaches learn parts of the filter: KalmanNet replaces the gain computation by a recurrent
+network for partially known dynamics [6], an extension estimates the associated uncertainty [7], and the
+Backprop KF makes the filter differentiable to learn its components end to end, including observation-noise
+covariances predicted from raw images in visual tracking [8] — a direct precedent of the principle tested
+here. A related study addresses uncertainty quantification for adaptive measurement noise in Kalman-filter-
+based object tracking [9].
+Tracking-by-detection. SORT [1] associates by IoU with Hungarian assignment [10]; Deep SORT adds
+an appearance descriptor [2]; ByteTrack exploits low-score detections [11]; OC-SORT mitigates filter drift
+during occlusion [12]; 3D baselines use a simple Kalman filter [13] and probabilistic formulations of 3D
+tracking have been proposed [14].
+Learned aleatoric uncertainty and calibration. Estimating an input-dependent variance by maximising
+the Gaussian likelihood goes back to mean–variance networks [15] and serves as an aleatoric-uncertainty
+model in vision [16]. The negative log-likelihood is a proper scoring rule [17]; calibration of deep networks
+is studied in [18].
+Positioning. These works make the idea plausible. They do not answer the question tested here: a pre-
+registered gain, on frozen detections from a common detector, with controlled association, in 2D pixels,
+against a simple score-based rule. Our evaluation targets this gap, not novelty of principle.
+
+3. Research problem, question and hypotheses
+Problem. To measure, without ambiguity from association or detections, the added value of a learned
+measurement covariance.
+Research question. In a 2D constant-velocity Kalman filter, does a measurement covariance predicted by a
+network from causal detection cues reduce the centre error and the gap to the nominal 95 % coverage
+relative to (A) a fixed R and (B) a score-based R?
+Hypotheses (thresholds fixed a priori; they are protocol choices, not established results).
+
+
+
+
+                                                      2
+    •    H1 (primary, real data). On the degraded subset of held-out KITTI sequences, the mean per-
+         sequence error of (C) is at least 5 % below that of the best baseline, the 95 % coverage gap is
+         reduced by at least 2 percentage points (pp), both paired 95 % bootstrap CIs exclude 0 against both
+         baselines, and the rate of frames without prediction exceeds no baseline by more than 2 pp. Fewer
+         than 5 test sequences or fewer than 30 degraded trajectories: “insufficient”.
+    •    H2 (secondary, simulation). Same criteria on the heteroscedastic scenario, with 5 independent
+         seeds.
+    •    H3 (diagnostic). In full tracking, IDF1 does not degrade by more than 2 points and identity
+         switches do not increase.
+
+4. Theoretical foundations
+Model. State 𝑥𝑡 = [𝑢, 𝑣, 𝑢̇ , 𝑣̇ ]⊤ (pixels, pixels/s), observation 𝑧𝑡 = [𝑢, 𝑣]⊤:
+                 𝑥𝑡 = 𝐹 𝑥𝑡−1 + 𝑤𝑡 ,           𝑧𝑡 = 𝐻 𝑥𝑡 + 𝜀𝑡 ,    𝑤𝑡 ∼ 𝒩(0, 𝑄), 𝜀𝑡 ∼ 𝒩(0, 𝑅𝑡 ).
+𝐹 is the constant-velocity transition; 𝑄 follows the piecewise-constant acceleration model, per axis, with
+acceleration variance 𝑞 (px²/s⁴):
+                                             Δ𝑡 4 /4 Δ𝑡 3 /2
+                                  𝑄axis = 𝑞 ( 3              ),       Δ𝑡 = 0.1 s.
+                                             Δ𝑡 /2    Δ𝑡 2
+Update. With 𝑆𝑡 = 𝐻𝑃𝑡|𝑡−1 𝐻 ⊤ + 𝑅𝑡 and gain 𝐾𝑡 = 𝑃𝑡|𝑡−1 𝐻⊤ 𝑆𝑡−1 computed by a Cholesky solve (never an
+explicit inverse), the covariance is updated in Joseph form, symmetrised and checked for positive
+definiteness:
+                                𝑃𝑡|𝑡 = (𝐼 − 𝐾𝑡 𝐻) 𝑃𝑡|𝑡−1 (𝐼 − 𝐾𝑡 𝐻)⊤ + 𝐾𝑡 𝑅𝑡 𝐾𝑡⊤.
+When no detection is available, only the prediction step runs. Any anomaly (invalid time step, non-finite
+value, non-positive-definite matrix) raises an explicit error.
+                                                                                                  pos
+Proper score and calibration. For a position error 𝑒𝑡 and predicted position covariance 𝑃𝑡 , the bivariate
+negative log-likelihood and squared Mahalanobis distance are
+                                        pos           pos                                  pos
+               NLL𝑡 = 1⁄2 (logdet𝑃𝑡           + 𝑒𝑡⊤(𝑃𝑡 )−1 𝑒𝑡 + 2log2𝜋),       𝑑𝑡2 = 𝑒𝑡⊤ (𝑃𝑡 )−1 𝑒𝑡 .
+                                                 2
+A frame is “covered” at the 95 % level if 𝑑𝑡2 ≤ 𝜒2,0.95 ≈ 5.991. The coverage gap is |𝑐̂95 − 0.95| in pp; it
+penalises over- and under-coverage symmetrically.
+
+5. Materials and methods
+5.1 Model architecture and comparators
+Figure 1 summarises the test bed. The three comparators differ only in 𝑅𝑡 :
+    •    (A) Fixed R: 𝑅 = 𝜎 2 𝐼.
+    •    (B) Confidence R: 𝑅𝑡 = (𝜎0 (1 + 𝑔(1 − 𝑠𝑡 )))2 𝐼, with 𝑠𝑡 the detection score.
+    •    (C) Learned R: an MLP with two 32-unit tanh hidden layers outputs 𝑎𝑡 ∈ ℝ2 ; 𝑟𝑗 = 𝑟min,𝑗 +
+         (𝑟max,𝑗 − 𝑟min,𝑗 ) 𝜎(𝑎𝑡,𝑗 ) and 𝑅𝑡 = diag(𝑟). The bounds, computed from training residuals only,
+         are 𝑟min = max(0.25, 0.1 med(𝑒 2 )) and 𝑟max = max(2 𝑞99 (𝑒 2 ), 10 𝑟min ); they guarantee a
+         symmetric positive-definite 𝑅𝑡 with no repair step. Inputs are the score, relative box width and
+         height, relative centre position, sharpness (Laplacian variance) and brightness, normalised with
+         frozen training statistics. The loss is the Gaussian negative log-likelihood 1⁄2 (logdet𝑅 +
+         𝑒 ⊤ 𝑅−1𝑒) of detection-minus-truth residuals, averaged per sequence and then across sequences;
+         Adam [19] (learning rate 10−3, weight decay 10−4, at most 300 epochs, early stopping with
+         patience 25 on validation), five initialisations (seeds 11, 23, 37, 53, 71), trained on GPU with
+         PyTorch [20].
+
+
+
+                                                            3
+Figure 1. Architecture of the test bed. The three filters receive the same detections and share F, H, Q and P₀.
+
+5.2 Detections, association and tracking
+On KITTI the detector is a Faster R-CNN [21] ResNet-50 FPN pre-trained on COCO [22] (frozen
+torchvision weights, SHA-256 258fb6c6…ac384), “person” class, score threshold 0.3, cached with
+fingerprints; all three methods read the same cache. Locked association (diagnostic, never presented as
+operational) assigns each detection to the ground-truth identity by IoU ≥ 0.5 and Hungarian assignment
+[10]; it isolates estimation from association effects. An online tracker without ground truth (IoU and
+Mahalanobis gating, Hungarian assignment, death after 5 consecutive predictions) supports the H3
+diagnostic.
+
+5.3 Experimental protocol
+Pre-registration and sealing. Thresholds, metrics, decision rules, seeds and tuning grids were recorded in a
+dated journal before execution. The protocol (configurations, fingerprints of checkpoints, split and caches)
+was committed to Git before the test set was read; the evaluation tool refuses to run if fingerprints or the
+configs/ tree differ. Fingerprints and commits are given in Section 14.
+Tuning. On validation only: Q, P₀, σ (A) and (σ₀, g) (B) by grid search on the position NLL under locked
+association; Q and P₀ are then frozen for all methods. In simulation, the optimum of Q lay at the grid edge
+in two successive tunings; the grid was extended twice before sealing (up to 30,000), after which the
+optimum is interior (Q = 3,000). On KITTI the optimum is at the grid edge (Q = 30,000); the value was
+kept as pre-registered (same grids). This limitation is discussed in Sections 8 and 10.
+Eligibility. A trajectory is evaluated if its ground-truth box is at least 25 px tall over at least 5 consecutive
+frames and it has at least one matched detection; only eligible frames count.
+
+5.4 Datasets
+Simulation. An original generator (no third-party media): a latent quality state 𝑞𝑡 (AR(1), mean 0.7) drives
+hidden noise, 𝜎𝑡 = 𝜎0 (1 + gain (1 − 𝑞𝑡 )), and the observable cues (score, sharpness, brightness). Nine
+scenarios: low noise, high noise, heteroscedastic (primary: 150 frames, 3 pedestrians, 𝜎0 = 2 px, gain 4),
+10 % and 30 % detection dropout, short and long occlusions, motion jumps, and false positives with
+crossing. Seeds: training 1001–1012, validation 2001–2004, test 11, 23, 37, 53, 71. By construction the
+cues can inform the noise: this bench favours methods (B) and (C) and serves as a plausibility check.
+KITTI Tracking [23]. The 21 annotated training sequences of the left camera (licence CC BY-NC-SA 3.0,
+no data redistributed), pedestrian class, 10 Hz assumed. The initial split, computed from identifiers only,
+proved unusable at the sample-size audit (four usable test sequences, 23 training trajectories). It was
+amended before any method metric was computed, from counts only: sequences with no eligible
+pedestrian are discarded, the rest are stratified into “rich” (≥ 9 trajectories) and “light” and assigned by
+
+
+                                                            4
+fingerprint ranking. The result (Table 1) was accepted without redrawing. These are training sequences of
+the benchmark; scores are not official KITTI scores.
+Table 1. Amended KITTI split (splits_v2, SHA-256 38798f21…09f61). Eligible trajectories = box height ≥
+25 px over ≥ 5 consecutive frames.
+Split                                                                       Sequences         Eligible tracks
+Training                                      0000, 0004, 0007, 0009, 0011, 0013, 0019                    117
+Validation                                                            0001, 0002, 0015                     15
+Test                                                      0010, 0012, 0014, 0016, 0017                     32
+Excluded (no eligible pedestrian)                   0003, 0005, 0006, 0008, 0018, 0020                      0
+
+5.5 Metrics and statistical analysis
+Aggregation frames → trajectory → sequence (unweighted means). Metrics: mean centre error (px),
+50/80/95 % coverage, coverage gap (pp), bivariate NLL, rate of frames without prediction with
+denominators. Subsets: degraded (KITTI occlusion ≥ 2 or score below a validation-fixed threshold; in
+simulation, simulated occlusion or score < 0.6) and normal. The unit of analysis is the sequence (KITTI) or
+the scene (simulation); the learned model’s score is the mean over its five initialisations. Uncertainty is a
+paired percentile bootstrap (B = 10,000, seed 20261202) of the mean of per-unit differences [24]. With five
+units these intervals are unreliable; we complement them, post hoc and exploratorily, with an exact sign-
+flip permutation test whose smallest attainable two-sided p-value is 0.0625. Online tracking: IDF1 [25] and
+identity switches; HOTA [26] and the CLEAR metrics [27] are not implemented.
+
+6. Results
+All values come exclusively from the exports of the sealed test runs: simulation 6c1c41e33bf46acb,
+KITTI e7ff2fb0c26c32e2.
+
+6.1 Simulation (H2)
+On the heteroscedastic scenario (2250 eligible frames per method, 5 scenes) the mean error is 3.246 px
+(fixed R), 3.088 px (confidence R) and 3.083 px (learned R). The learned model’s error reduction over the
+best baseline (confidence) is +0.006 px, 95 % CI [−0.013, 0.019] (includes 0); over fixed R it is +0.163 px,
+CI [0.143, 0.182]. The relative gain over the best baseline is 0.18 % (threshold 5 %) and the coverage-gap
+improvement −0.94 pp (threshold +2 pp). H2 is not supported. The degraded subset of this scenario (134
+frames, exploratory) gives 4.14 / 3.81 / 3.73 px, a gain of +2.0 %: not supported. Outside the
+heteroscedastic scenario (40 units) the gain is −0.04 %; over all 45 units, −0.01 %. The spread of error
+across the five network initialisations is small (standard deviation 0.013 px). Among the exploratory
+ablations, the error is 3.103 px without sharpness and brightness, 3.086 px without score and 3.171 px for a
+constant learned R, the latter showing the smallest coverage gap (1.27 pp versus 3.59 pp for the full model).
+
+
+
+
+                                                     5
+6.2 KITTI (H1)
+Table 2. Main results (unweighted mean over units; coverage = fraction; gap in pp; missing = eligible frames without
+prediction). Units: 5 scenes (simulation), 5 test sequences (KITTI).
+Domain / subset                            Method            Error (px)         95 %        Gap (pp)        Missing
+                                                                             coverage                          (%)
+Simulation, heteroscedastic, all           Fixed R                 3.25         0.924            2.64          0.00
+frames
+                                           Confidence              3.09           0.985          3.53           0.00
+                                           R
+                                           Learned R               3.08           0.986          3.59           0.00
+KITTI, test, degraded (primary)            Fixed R                 7.03           0.847         13.54           3.55
+                                           Confidence              7.02           0.791         17.90           3.55
+                                           R
+                                           Learned R               8.34           0.837         13.96           3.55
+KITTI, test, all frames (exploratory)      Fixed R                 9.54           0.857         11.26           9.66
+                                           Confidence              8.89           0.803         16.75           9.66
+                                           R
+                                           Learned R             11.31            0.821         14.91           9.66
+On the degraded subset (32 degraded trajectories, the ≥ 30 sample-size condition being met only just), the
+mean per-sequence error is 7.03 px (fixed R), 7.02 px (confidence R) and 8.34 px (learned R). The learned
+model’s error reduction is −1.31 px against fixed R (95 % CI [−4.17, 0.33]) and −1.32 px against
+confidence R (CI [−4.89, 1.03]); the negative sign means the learned model is worse. The gain over the best
+baseline is −18.8 % and the coverage-gap improvement −0.4 pp. H1 is not supported: the sample is
+sufficient under the pre-registered criterion and the thresholds are not met. On all frames (exploratory) the
+errors are 9.54 / 8.89 / 11.31 px. Online tracking (H3, diagnostic) does not degrade: ΔIDF1 = +0.001
+against fixed R and +0.008 against confidence R; identity switches per sequence: −1.84 and −6.44.
+
+
+
+
+                                                         6
+Figure 2. KITTI, test, degraded subset. Dots: sequences; grey lines: pairings; diamond and bar: mean and 95 %
+bootstrap CI (n = 5, unreliable).
+
+Table 3. KITTI, test, degraded subset: error per sequence. Sequence 0010 has two trajectories and the learned model’s
+error varies across initialisations (standard deviation 2.7 px on this subset; 3.7 px on all frames).
+Sequence                Tracks       Eligible frames       Fixed R (px)         Confidence R (px)    Learned R (px)
+0010                         2                    13               9.45                      8.22             16.45
+0012                         1                    28               2.14                      2.16              2.18
+0014                         2                    34               7.24                      7.02              6.74
+0016                        18                   636               7.01                      7.01              7.39
+0017                         9                   171               9.32                     10.71              8.96
+
+
+
+
+Figure 3. Heteroscedastic simulation, test: error and coverage gap per scene.
+
+6.3 Complementary analyses (exploratory, post hoc)
+Exact permutation. Table 4 reports exact sign-flip tests on the paired error differences.
+Table 4. Exact sign-flip permutation test on paired error differences (baseline − learned; positive = learned better).
+With n = 5 the smallest attainable two-sided p-value is 0.0625.
+Comparison                                                        Δ error (px)         two-sided p       one-sided p
+Sim. hetero., all frames — Learned R / Fixed R                          0.163                0.062             0.031
+Sim. hetero., all frames — Learned R / Confidence                       0.006                0.625             0.312
+R
+KITTI degraded — Learned R / Fixed R                                     −1.312              0.688              0.688
+KITTI degraded — Learned R / Confidence R                                −1.320              0.688              0.688
+KITTI all frames — Learned R / Fixed R                                   −1.770              0.688              0.688
+KITTI all frames — Learned R / Confidence R                              −2.422              0.438              0.812
+In simulation the learned model beats fixed R on all five scenes (two-sided p = 0.062, the minimum
+attainable with five units) but not the confidence rule (p = 0.625). On KITTI no comparison approaches a
+difference favouring the learned model.
+Sensitivity to Q (validation only). For five values of Q the baselines are re-tuned on validation and the
+network is unchanged (Figure 4). On validation the learned model has the lowest error for 4 of 5 values of
+Q (KITTI) and 4 of 5 (heteroscedastic simulation), but its calibration is worse at small Q: coverage gap
+64.19 pp versus 41.76 (fixed R) at Q = 3 on KITTI. At Q = 30,000 on KITTI the validation error is 8.69 /
+8.69 / 8.31 px (fixed / confidence / learned), whereas on the test set (all frames) it is 9.54 / 8.89 / 11.31 px:
+the validation advantage does not transfer.
+
+
+                                                           7
+Figure 4. Sensitivity to Q on validation (KITTI: 3 sequences; heteroscedastic simulation: 4 seeds). Baselines re-tuned
+in-sample (biased in their favour).
+
+Box-convention bias. Over the 5513 detection-minus-truth residuals of KITTI training data, the mean is
+(−3.8, 1.3) px, the standard deviation (5.7, 4.0) px, and the root-mean-square norm 8.06 px, reduced to 6.98
+px after removing the mean (Figure 5). A substantial part of the error is therefore structural, beyond the
+reach of a measurement variance.
+
+
+
+
+Figure 5. Detection-minus-truth residuals, KITTI training data. Red line: mean.
+
+One-sequence dependence and KITTI ablations (exploratory, post hoc). Sequence 0010 has only 13
+degraded frames (two trajectories) but weighs one fifth of the unweighted mean, and the learned model is
+poor there. Removing it, the difference learned − fixed becomes −0.11 px and learned − confidence −0.41
+px on the degraded subset (negative: learned better), whereas removing any other sequence worsens the
+learned model by 1.5 to 2.1 px. The sign of the KITTI result therefore depends on one sequence and should
+not be read as evidence that the learned model is worse. The KITTI ablations (degraded subset) give 6.84
+px for the constant-learned-variance ablation, 8.24 px without image cues and 7.99 px without the score,
+
+
+
+
+                                                          8
+against 8.34 px for the full model: the constant variance is better than every baseline (7.03 and 7.02 px),
+i.e. the cues do not help on KITTI.
+
+7. Analysis of the results
+Three observations emerge. (1) The network yields no pre-registered gain in simulation although the bench
+is built so that the cues are informative; a possible, untested explanation is that the score-based rule already
+captures most of the usable information. (2) On KITTI the learned model is worse than both baselines in
+mean per-sequence error, though the very wide intervals do not exclude equality. (3) Coverage gaps remain
+large for all methods on KITTI; the comparison of methods may be dominated by the structure of the
+detection bias rather than by the predicted variance (an untested interpretation; see §8).
+
+8. Scientific discussion
+Why this result? We cannot determine it; we state hypotheses not tested on the test set and flag what the
+exploratory analyses suggest. (a) A large Q (3,000 in simulation; 30,000 on KITTI, at the grid edge) brings
+the filter close to the raw measurement and reduces the influence of R; yet the sensitivity analysis on
+validation shows an error advantage for the learned model at most values of Q that does not transfer to the
+test set: three validation sequences are too few to separate a real improvement from a fit to those sequences,
+all the more so as early stopping uses the same data. (b) A constant box-convention bias (≈ −3.8 px in 𝑢)
+cannot be corrected by R. (c) With five units power is low: absence of significance does not prove absence
+of effect.
+Cautious reading. The finding is “not supported, with uncertainty”, not “null effect”. The simulated gain
+over fixed R (+0.163 px, five scenes out of five) suggests that making R depend on cues helps relative to a
+constant, but not relative to a simple rule.
+
+9. Comparison with existing work
+Our results do not contradict work that learns filter components [6], [8] or adapts measurement noise [9]:
+those address other settings (partially known dynamics, 3D, different metrics and datasets) and we did not
+reproduce their methods. The limited novelty is a pre-registered, controlled 2D-pixel test against a score-
+based confidence rule in which the advantage does not appear. No numerical comparison with the literature
+is given since protocols are not aligned.
+
+10. Limitations
+Five units per domain (the simulation could use more seeds; five were fixed in the protocol); three
+validation sequences; Q selected on position NLL while the outcome is error, and, in simulation, validation
+error alone would have favoured Q = 300 rather than 3,000; the Q grid extended twice in simulation but not
+on KITTI, where the optimum sits at the edge, so that the filter nearly reproduces the raw detections and the
+effect of R is attenuated by design; a constant-velocity image-plane model ignoring ego-motion, which
+plausibly explains the large Q; a percentile bootstrap on five values, whose interval is confined to the range
+of the data (hence the exact permutation test); an H1 “degraded” subset that contains every test trajectory; a
+single detector; oracle-locked association; ground-truth velocity by finite difference (not reported); HOTA
+not implemented; a KITTI degradation threshold so high that all test trajectories are “degraded”; Q at the
+grid edge on KITTI; box-convention bias; one simulation generator whose cues are informative by
+construction; GPU checkpoints not bit-reproducible.
+
+11. Threats to validity
+Internal: tuning and early stopping on the same validation data; baselines re-tuned in-sample in the
+sensitivity analysis; several subsets (only the primary subset is confirmatory). Construct: definition of
+“degraded”; symmetric coverage gap; error measured against an annotation, not a physical truth. External:
+training sequences of the KITTI benchmark, one camera, an assumed 10 Hz rate; generalisation not
+
+
+
+                                                       9
+assessed. Conclusion: low power, bootstrap intervals fragile at n = 5, multiple comparisons. Reproducibility:
+non-deterministic GPU; retraining invalidates the seal.
+
+12. Research perspectives
+New, non-retroactive hypotheses: (i) correct the box-convention bias before estimating R; (ii) regime-
+dependent Q; (iii) more sequences and another dataset to increase power; (iv) online association and HOTA;
+(v) richer variance models (non-diagonal, heavy-tailed).
+
+13. Conclusion
+In this controlled test bed, an R predicted by a network from detection cues does not improve, against pre-
+registered thresholds, error or calibration relative to a fixed R or a confidence rule: H2 (simulation) and H1
+(KITTI) are not supported. The sample sizes and limitations above preclude concluding that no effect exists
+in general. Nothing here concerns in-vehicle use.
+
+14. Code and data availability
+Code, configurations, research journal and generation scripts: project repository (adas-incertitude-
+suivi).          The         simulation       protocol         was         sealed       at     commit
+04886c9158a376fdb80a9d24634ab98fdde19e69 ; the KITTI protocol at commit d3bfd3a.
+Exports: paper/tables/ (SHA-256 of the raw simulation CSV d1225d95…0ddf, of the KITTI CSV
+09062235…e303). Checkpoints (≈ 10 kB) and fingerprints: publication/supplementary-
+materials/. KITTI data are not redistributed (CC BY-NC-SA 3.0) and must be downloaded separately.
+Figures and tables are regenerated by publication/scripts/.
+
+15. Funding and conflicts of interest
+Funding and conflicts of interest: not provided; to be completed by the author.
+Author contribution (CRediT): Blek Gedeon — conceptualisation, supervision, validation, writing
+(review and editing), responsibility for the whole content.
+Declaration of generative-AI assistance: the generative AI assistant Claude (Anthropic) assisted with
+code implementation, running the analyses, literature search and verification, and drafting, under the
+author’s direction. In line with common editorial policies, an AI tool is not an author because it cannot take
+responsibility for the content. The author reviewed the whole work and is solely accountable for it; results
+come from traceable runs (§14).
+
+References
+[1]       A. Bewley, Z. Ge, L. Ott, F. Ramos, and B. Upcroft, ‘Simple online and realtime tracking’, in 2016 IEEE
+international conference on image processing (ICIP), 2016, pp. 3464–3468. doi: 10.1109/icip.2016.7533003.
+[2]       N. Wojke, A. Bewley, and D. Paulus, ‘Simple online and realtime tracking with a deep association metric’, in
+2017 IEEE international conference on image processing (ICIP), 2017, pp. 3645–3649. doi:
+10.1109/icip.2017.8296962.
+[3]       R. E. Kalman, ‘A New Approach to Linear Filtering and Prediction Problems’, Journal of Basic Engineering,
+vol. 82, no. 1, pp. 35–45, 1960, doi: 10.1115/1.3662552.
+[4]       P. Dollar, C. Wojek, B. Schiele, and P. Perona, ‘Pedestrian Detection: An Evaluation of the State of the Art’,
+IEEE Transactions on Pattern Analysis and Machine Intelligence, vol. 34, no. 4, pp. 743–761, 2012, doi:
+10.1109/tpami.2011.155.
+[5]       R. Mehra, ‘On the identification of variances and adaptive Kalman filtering’, IEEE Transactions on
+Automatic Control, vol. 15, no. 2, pp. 175–184, 1970, doi: 10.1109/tac.1970.1099422.
+[6]       G. Revach, N. Shlezinger, X. Ni, A. L. Escoriza, R. J. G. van Sloun, and Y. C. Eldar, ‘KalmanNet: Neural
+Network Aided Kalman Filtering for Partially Known Dynamics’, IEEE Transactions on Signal Processing, vol. 70,
+pp. 1532–1547, 2022, doi: 10.1109/tsp.2022.3158588.
+
+
+
+                                                          10
+[7]        I. Klein, G. Revach, N. Shlezinger, J. E. Mehr, R. J. G. van Sloun, and Yonina. C. Eldar, ‘Uncertainty in
+Data-Driven Kalman Filtering for Partially Known State-Space Models’, in ICASSP 2022 - 2022 IEEE international
+conference on acoustics, speech and signal processing (ICASSP), 2022, pp. 3194–3198. doi:
+10.1109/icassp43922.2022.9746732.
+[8]        T. Haarnoja, A. Ajay, S. Levine, and P. Abbeel, ‘Backprop KF: Learning Discriminative Deterministic State
+Estimators’. 2016. Available: https://arxiv.org/abs/1605.07148
+[9]        F. Ulreich, A. Kaup, and M. Ebert, ‘Uncertainty Quantification for Adaptive Measurement Noise in Kalman
+Filter Based Object Tracking’, in 2024 sensor data fusion: Trends, solutions, applications (SDF), 2024, pp. 1–7. doi:
+10.1109/sdf63218.2024.10773809.
+[10]       H. W. Kuhn, ‘The Hungarian method for the assignment problem’, Naval Research Logistics Quarterly, vol.
+2, no. 1–2, pp. 83–97, 1955, doi: 10.1002/nav.3800020109.
+[11]       Y. Zhang et al., ‘ByteTrack: Multi-Object Tracking by Associating Every Detection Box’. 2021. Available:
+https://arxiv.org/abs/2110.06864
+[12]       J. Cao, J. Pang, X. Weng, R. Khirodkar, and K. Kitani, ‘Observation-Centric SORT: Rethinking SORT for
+Robust Multi-Object Tracking’. 2022. Available: https://arxiv.org/abs/2203.14360
+[13]       X. Weng, J. Wang, D. Held, and K. Kitani, ‘3D Multi-Object Tracking: A Baseline and New Evaluation
+Metrics’. 2019. Available: https://arxiv.org/abs/1907.03961
+[14]       H. Chiu, A. Prioletti, J. Li, and J. Bohg, ‘Probabilistic 3D Multi-Object Tracking for Autonomous Driving’.
+2020. Available: https://arxiv.org/abs/2001.05673
+[15]       D. A. Nix and A. S. Weigend, ‘Estimating the mean and variance of the target probability distribution’, in
+Proceedings of 1994 IEEE international conference on neural networks (ICNN’94), 1994, pp. 55–60 vol.1. doi:
+10.1109/icnn.1994.374138.
+[16]       A. Kendall and Y. Gal, ‘What Uncertainties Do We Need in Bayesian Deep Learning for Computer Vision?’
+2017. Available: https://arxiv.org/abs/1703.04977
+[17]       T. Gneiting and A. E. Raftery, ‘Strictly Proper Scoring Rules, Prediction, and Estimation’, Journal of the
+American Statistical Association, vol. 102, no. 477, pp. 359–378, 2007, doi: 10.1198/016214506000001437.
+[18]       C. Guo, G. Pleiss, Y. Sun, and K. Q. Weinberger, ‘On Calibration of Modern Neural Networks’. 2017.
+Available: https://arxiv.org/abs/1706.04599
+[19]       D. P. Kingma and J. Ba, ‘Adam: A Method for Stochastic Optimization’. 2014. Available:
+https://arxiv.org/abs/1412.6980
+[20]      A. Paszke et al., ‘PyTorch: An Imperative Style, High-Performance Deep Learning Library’. 2019. Available:
+https://arxiv.org/abs/1912.01703
+[21]       S. Ren, K. He, R. Girshick, and J. Sun, ‘Faster R-CNN: Towards Real-Time Object Detection with Region
+Proposal Networks’, IEEE Transactions on Pattern Analysis and Machine Intelligence, vol. 39, no. 6, pp. 1137–1149,
+2017, doi: 10.1109/tpami.2016.2577031.
+[22]      T.-Y. Lin et al., ‘Microsoft COCO: Common Objects in Context’, in Lecture notes in computer science, 2014,
+pp. 740–755. doi: 10.1007/978-3-319-10602-1_48.
+[23]       A. Geiger, P. Lenz, and R. Urtasun, ‘Are we ready for autonomous driving? The KITTI vision benchmark
+suite’, in 2012 IEEE conference on computer vision and pattern recognition, 2012, pp. 3354–3361. doi:
+10.1109/cvpr.2012.6248074.
+[24]       B. Efron, ‘Bootstrap Methods: Another Look at the Jackknife’, The Annals of Statistics, vol. 7, no. 1, pp. 1–
+26, 1979, doi: 10.1214/aos/1176344552.
+[25]       E. Ristani, F. Solera, R. Zou, R. Cucchiara, and C. Tomasi, ‘Performance Measures and a Data Set for Multi-
+target, Multi-camera Tracking’, in Lecture notes in computer science, 2016, pp. 17–35. doi: 10.1007/978-3-319-
+48881-3_2.
+[26]       J. Luiten et al., ‘HOTA: A Higher Order Metric for Evaluating Multi-object Tracking’, International Journal
+of Computer Vision, vol. 129, no. 2, pp. 548–578, 2021, doi: 10.1007/s11263-020-01375-2.
+[27]       K. Bernardin and R. Stiefelhagen, ‘Evaluating Multiple Object Tracking Performance: The CLEAR MOT
+Metrics’, EURASIP Journal on Image and Video Processing, vol. 2008, pp. 1–10, 2008, doi: 10.1155/2008/246309.
+
+
+
+
+                                                          11
+Appendix A. Simulation results per scenario
+Table A1. Simulation, test: mean error per scenario and method (all frames, 5 scenes per scenario).
+Scenario                           Fixed R (px)                   Confidence R (px)                   Learned R (px)
+crossing_fp                                  2.95                                  2.90                         2.90
+dropout10                                    3.02                                  2.96                         2.97
+dropout30                                    3.48                                  3.41                         3.41
+hetero                                       3.25                                  3.09                         3.08
+jumps                                        3.57                                  3.63                         3.66
+noise_high                                   5.92                                  5.79                         5.78
+noise_low                                    1.52                                  1.50                         1.50
+occ15                                        3.08                                  3.02                         3.01
+occ5                                         3.02                                  2.96                         2.96
+
+
+
+
+                                                          12
+

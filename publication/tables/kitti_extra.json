@@ -1,0 +1,84 @@
+{
+ "leave_one_out_degraded": {
+  "none": {
+   "learned_minus_fixed": 1.312215262547019,
+   "learned_minus_confidence": 1.319622615214441,
+   "n_units": 5
+  },
+  "0010": {
+   "learned_minus_fixed": -0.10853562914247217,
+   "learned_minus_confidence": -0.40787123676848314,
+   "n_units": 4
+  },
+  "0012": {
+   "learned_minus_fixed": 1.6293765726525073,
+   "learned_minus_confidence": 1.6438832083977424,
+   "n_units": 4
+  },
+  "0014": {
+   "learned_minus_fixed": 1.7649649538916794,
+   "learned_minus_confidence": 1.7191618061493088,
+   "n_units": 4
+  },
+  "0016": {
+   "learned_minus_fixed": 1.5456402171372439,
+   "learned_minus_confidence": 1.5560596795634627,
+   "n_units": 4
+  },
+  "0017": {
+   "learned_minus_fixed": 1.7296301981961264,
+   "learned_minus_confidence": 2.08687961873017,
+   "n_units": 4
+  }
+ },
+ "ablations_degraded": {
+  "abl_const": 6.842519638124545,
+  "abl_noimage": 8.235835026285741,
+  "abl_noscore": 7.994526479351947
+ },
+ "leave_one_out_all": {
+  "none": {
+   "learned_minus_fixed": 1.7704736256569422,
+   "learned_minus_confidence": 2.4216390650368513,
+   "n_units": 5
+  },
+  "0010": {
+   "learned_minus_fixed": -0.1537251386301577,
+   "learned_minus_confidence": 0.0970358289266624,
+   "n_units": 4
+  },
+  "0012": {
+   "learned_minus_fixed": 2.2382063073589595,
+   "learned_minus_confidence": 3.058009578797652,
+   "n_units": 4
+  },
+  "0014": {
+   "learned_minus_fixed": 2.698761535777752,
+   "learned_minus_confidence": 3.261156115216364,
+   "n_units": 4
+  },
+  "0016": {
+   "learned_minus_fixed": 2.1936293047527755,
+   "learned_minus_confidence": 3.024657057661278,
+   "n_units": 4
+  },
+  "0017": {
+   "learned_minus_fixed": 1.8754961190253745,
+   "learned_minus_confidence": 2.6673367445823057,
+   "n_units": 4
+  }
+ },
+ "ablations_all": {
+  "abl_const": 9.233163503644928,
+  "abl_noimage": 11.00857257712487,
+  "abl_noscore": 10.959832095420612
+ },
+ "seed_sd_0010_degraded": 2.7308812368794726,
+ "seed_values_0010_degraded": [
+  17.246445597505748,
+  18.653422582268202,
+  18.637221708722315,
+  12.114495471725085,
+  15.577646517109574
+ ]
+}

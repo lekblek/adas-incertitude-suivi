@@ -20,3 +20,6 @@ results/
 
 # archives de jeux de donnees (licence non commerciale, jamais versionnees)
 data/*.zip
+
+# Points de contrôle de la publication (≈10 Ko chacun)
+!publication/supplementary-materials/checkpoints/*.pt

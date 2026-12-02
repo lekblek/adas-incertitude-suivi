@@ -12,7 +12,6 @@ import json
 from pathlib import Path
 
 import numpy as np
-
 from adas_uncertainty.evaluation.analysis import build_units, load_rows
 from adas_uncertainty.learning.dataset import from_real
 from adas_uncertainty.learning.train import TrainConfig
@@ -48,7 +47,7 @@ def main() -> None:
     tr = [from_real(o, names) for o in load_outputs("train")]
     E = np.concatenate([s.E for s in tr])
     res["kitti_train_residuals_px"] = {
-        "n": int(len(E)), "mean_u": float(E[:, 0].mean()), "mean_v": float(E[:, 1].mean()),
+        "n": len(E), "mean_u": float(E[:, 0].mean()), "mean_v": float(E[:, 1].mean()),
         "std_u": float(E[:, 0].std()), "std_v": float(E[:, 1].std()),
         "rms_total": float(np.sqrt((E**2).sum(1).mean())),
         "rms_after_removing_mean": float(np.sqrt(((E - E.mean(0)) ** 2).sum(1).mean())),
