@@ -15,8 +15,8 @@ Dernière mise à jour : 2026-12-02, après la phase 06 partielle. Dernier commi
 | 07 R appris | terminée sur simulation (réel : attente KITTI) | phase-07.md |
 | 08 comparaisons | terminée sur simulation | phase-08.md |
 | 09 stats et figures | terminée sur simulation | phase-09.md |
-| 10 article | à faire | |
-| 11 réplication | à faire | |
+| 10 article | terminé sur simulation (H1 réel non évalué) | phase-10.md |
+| 11 réplication | partielle (doc écrite, installation propre non testée) | phase-11.md |
 
 ## Environnement
 Python 3.12.10 dans `.venv` (PyTorch 2.11.0+cu128, CUDA OK), Node 24.22.3. Lock : `backend/requirements-lock.txt`.

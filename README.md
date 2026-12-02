@@ -13,9 +13,9 @@
 3. Exécuter chaque étape de [la feuille de route](docs/14-feuille-de-route.md) avec [le guide Claude Code](docs/15-guide-claude-code.md), sans déclarer une phase terminée sans preuves.
 4. Quand les calculs sont réalisés, remplir [le plan de l'article](docs/13-plan-article.md) à partir des sorties vérifiées.
 
-## Préparation locale prévue
+## Lancement local
 
-Windows PowerShell et Git Bash sont documentés dans la feuille de route. Les commandes de création et de vérification de l'application sont **prévisionnelles** : les répertoires `backend/`, `frontend/`, `configs/`, `data/`, `results/` et `paper/` n'existent pas encore. Ne pas interpréter les commandes proposées comme des tests déjà exécutés. Python, Node, Angular et PyTorch devront être figés après vérification de leur compatibilité sur la machine réelle. Les jeux de données et poids de modèles ne seront pas committés.
+Le code, les configurations, l'interface Angular, l'API FastAPI, le simulateur et les exports de l'article existent. Installation, lancement, vérifications et reproduction : [docs/replication.md](docs/replication.md). État des phases : [docs/etat-avancement.md](docs/etat-avancement.md). Article (simulation seule, résultat négatif pour H2 ; données réelles non évaluées) : [paper/article.md](paper/article.md). Les jeux de données et poids ne sont pas versionnés.
 
 ## Périmètre et utilisation
 

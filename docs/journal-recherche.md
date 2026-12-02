@@ -78,3 +78,6 @@ Application créée et vérifiée (9 tests Vitest, build, essai navigateur avec 
 
 ## 2026-12-02 — Phase 06 partielle : split scellé, lecture et appariement KITTI (type : prévu)
 Split par identifiants seuls (aucune image ni annotation lue) : fichier `configs/protocol/splits_v1.json`, sha256 e706a3c9…ab036a ; test = 0002, 0014, 0015, 0018, 0019. Code de lecture, audit et appariement testés sur un jeu synthétique. KITTI absent : aucune donnée réelle utilisée, H1 non évaluée. Les commandes de pipeline réel restent à écrire et à valider une fois les données disponibles (voir phase-06.md).
+
+## 2026-12-02 — Phases 10 et 11 (type : prévu)
+Article rédigé sur la simulation seule, résultat négatif et H1 non évaluée explicitement signalés ; chiffres vérifiés automatiquement contre les exports. Documentation de réplication écrite ; installation propre non testée.
