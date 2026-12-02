@@ -49,3 +49,23 @@ Décision : détecteur gelé = torchvision Faster R-CNN R50-FPN COCO_V1, personn
 
 ## 2026-12-02 — Phase 04 API (type : prévu)
 API v1 implémentée et testée (33 tests), OpenAPI exporté. Correction trouvée en test : collision de clés `mode` dans tracks.jsonl (association vs état) → clé `association`. Aucun résultat scientifique.
+
+## 2026-12-02 — Réordonnancement 05 ↔ 07/08/09 sur simulation (type : pré-test, décision)
+Décision : exécuter 07 (R appris), 08 (comparaisons) et 09 (statistiques) sur **simulation** avant la phase 05 (Angular), car (i) 06 est bloquée par l'accès KITTI, (ii) 05 n'est pas un prérequis technique de 07–09. Phase 05 sera faite ensuite. Aucun critère du protocole n'est modifié.
+
+**Pré-enregistrement du protocole de simulation (avant toute évaluation)** :
+- Graines disjointes : entraînement 1001–1012, validation 2001–2004, évaluation (équivalent du « test » de simulation, H2) 11, 23, 37, 53, 71. Scénarios : les 9 du protocole 10.
+- Réglage sur validation uniquement : (a) Q et P0 : grille choisie en minimisant la NLL de `P_position` du comparateur A (R fixe) ; puis fixés pour toutes les méthodes ; (b) σ fixe de A et (σ0, gain) de B : grille, même critère (NLL moyenne de validation, évalué en mode verrouillé sur toutes les frames éligibles) ; (c) MLP : 2×32 tanh, Adam lr 1e-3, wd 1e-4, ≤300 époques, arrêt anticipé (patience 25) sur NLL gaussienne de validation ; cinq graines 11, 23, 37, 53, 71.
+- Bornes de R : r_min = max(0,25 ; 0,1·médiane(e²)), r_max = max(2·q99(e²), 10·r_min), calculées sur résidus d'entraînement.
+- Sous-groupe « dégradé » en simulation : occlusion simulée OU score de détection < 0,6 (seuil fixé a priori ; pas de réglage).
+- Décision H2 : mêmes seuils que H1 (≥ 5 % d'erreur, ≥ 2 pp d'écart de couverture, IC bootstrap séquences appariées excluant 0) appliqués à la moyenne par scénario sur graines de simulation ; sur 5 graines : IC fragiles, valeurs individuelles publiées.
+
+## 2026-12-02 — Amendement de grille de réglage (type : pré-test, validation seule)
+Premier réglage (grille Q ≤ 300) : optimum de validation à Q=300, bord de la grille (σ_A=4, P0 pos=5, B : σ0=4 gain=1 ; NLL val A=5,712, B=5,692). Un optimum au bord rend la comparaison inéquitable pour les baselines : la grille de Q est étendue à {3…3000}. Aucune graine d'évaluation n'a été lue ; amendement avant sceau. Le réglage est relancé en entier.
+
+## 2026-12-02 — Second amendement de grille (type : pré-test, validation seule)
+Avec Q ≤ 3000, l'optimum de validation reste au bord (Q=3000). Cause probable : la NLL poolée pénalise très fortement la surconfiance sur les scénarios à sauts de mouvement et à occlusion longue. Dernière extension, **annoncée comme finale** : Q ∈ {3 … 30000}. Quel que soit le résultat (même au bord), la valeur retenue est conservée et le bord est documenté comme limite ; aucune autre extension. Aucune graine d'évaluation lue.
+
+## 2026-12-02 — Phase 07 terminée ; réglage et scellement du protocole de simulation (type : pré-test)
+Réglage de validation (grille finale Q ∈ {3…30000}) : optimum **intérieur** Q=3000 (NLL val, σ=4 : Q=1000 → 5,010 ; 3000 → 4,959 ; 10000 → 5,102). Retenus : Q=3000 px²/s⁴, P0 σ=(5, 5, 30, 30), A : σ=4 px, B : σ0=4 px, gain=1. NLL val du filtre : A=4,947 ; B=4,919. La valeur élevée de Q traduit un modèle de mouvement commun mal ajusté aux scénarios à sauts : limite à discuter. MLP : 5 modèles (graines 11, 23, 37, 53, 71) entraînés sur **GPU** (cuda, RTX 4070), NLL de détection val ≈ 4,019 pour les 5 ; ablations (noimage, noscore, const) avec mêmes données/graines. Hashes des checkpoints dans `configs/protocol/experiments_v1.yaml`. Les checkpoints sont hors Git ; un réentraînement GPU peut différer bit à bit (non-déterminisme CUDA) — la reproductibilité repose sur les hashes et les tolérances.
+**Sceau** : le commit contenant `configs/protocol/experiments_v1.yaml` et `configs/tracking/tuned_v1.yaml` précède toute évaluation sur les graines 11–71.

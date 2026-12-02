@@ -1,0 +1,27 @@
+checkpoint_sha256:
+  model_seed11.pt: dfb535bf1736bce4d68e45c4d73c40b416a2a91906d50e77f8bead9a806d0713
+  model_seed23.pt: f7df741bbb244ff33a006a73fb461c9f8dff020b1397b72fea06525f91ffaa31
+  model_seed37.pt: 195dae911832e406f3cd1bf25db5531049a9a89bcf65fc0e68dbf0498689a5cc
+  model_seed53.pt: 6d1d678474114f5b19f1a2b6bf6b37608892aa5821d53d31f71f8f3145c19e85
+  model_seed71.pt: c8616fb1fd4ba86b2767e4a17a5ac25a314d0e53f37def6406694ab10123295a
+confidence:
+  gain: 1.0
+  sigma_px: 4.0
+degraded_score_threshold: 0.6
+fixed:
+  sigma_px: 4.0
+learned_checkpoints:
+  '11': results\models\r_v1\model_seed11.pt
+  '23': results\models\r_v1\model_seed23.pt
+  '37': results\models\r_v1\model_seed37.pt
+  '53': results\models\r_v1\model_seed53.pt
+  '71': results\models\r_v1\model_seed71.pt
+tracker:
+  kalman:
+    p0_std:
+    - 5.0
+    - 5.0
+    - 30.0
+    - 30.0
+    q: 3000.0
+  max_gap: 5

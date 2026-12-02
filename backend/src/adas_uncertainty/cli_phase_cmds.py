@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 from pathlib import Path
 from typing import Any
 
@@ -33,7 +34,63 @@ def _cmd_detect(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_train_sim(args: argparse.Namespace) -> int:
+    from adas_uncertainty.pipeline_sim import run_pipeline
+
+    res = run_pipeline(Path(args.out_dir), Path(args.tuned))
+    print(json.dumps(res["tuned"], indent=1))
+    print("checkpoints:", json.dumps(res["checkpoint_sha256"], indent=1))
+    return 0
+
+
+def _cmd_ablations(args: argparse.Namespace) -> int:
+    from adas_uncertainty.pipeline_sim import seal_protocol, train_ablations
+
+    train_ablations(Path(args.models_root))
+    seal_protocol(Path(args.models_root), Path(args.tuned), Path(args.protocol))
+    print(f"ablations entraînées ; protocole écrit -> {args.protocol} (à commiter avant evaluate)")
+    return 0
+
+
+def _cmd_evaluate(args: argparse.Namespace) -> int:
+    from adas_uncertainty.evaluation.protocol_eval import evaluate
+
+    d = evaluate(Path(args.config), args.split, Path(args.out_root), args.confirm_sealed)
+    print(f"evaluate -> {d}")
+    return 0
+
+
+def _cmd_analyze(args: argparse.Namespace) -> int:
+    from adas_uncertainty.evaluation.analysis import analyze
+
+    a = analyze(Path(args.runs_root) / args.run_id, Path(args.paper_dir))
+    for k, v in a["decisions"].items():
+        print(k, "->", v["decision"])
+    return 0
+
+
 def register(sub: Any) -> None:
+    an = sub.add_parser("analyze", help="statistiques et figures d'un run d'évaluation")
+    an.add_argument("--run-id", required=True)
+    an.add_argument("--protocol", default="configs/protocol/experiments_v1.yaml")
+    an.add_argument("--runs-root", default="results/runs")
+    an.add_argument("--paper-dir", default="paper")
+    an.set_defaults(func=_cmd_analyze)
+    a = sub.add_parser("train-ablations", help="entraîner les ablations et sceller le protocole")
+    a.add_argument("--models-root", default="results/models")
+    a.add_argument("--tuned", default="configs/tracking/tuned_v1.yaml")
+    a.add_argument("--protocol", default="configs/protocol/experiments_v1.yaml")
+    a.set_defaults(func=_cmd_ablations)
+    e = sub.add_parser("evaluate", help="évaluer selon le protocole scellé (simulation)")
+    e.add_argument("--config", default="configs/protocol/experiments_v1.yaml")
+    e.add_argument("--split", choices=["validation", "test"], required=True)
+    e.add_argument("--out-root", default="results/runs")
+    e.add_argument("--confirm-sealed", action="store_true")
+    e.set_defaults(func=_cmd_evaluate)
+    t = sub.add_parser("train", help="régler les baselines et entraîner R (simulation, validation seule)")
+    t.add_argument("--out-dir", default="results/models/r_v1")
+    t.add_argument("--tuned", default="configs/tracking/tuned_v1.yaml")
+    t.set_defaults(func=_cmd_train_sim)
     d = sub.add_parser("detect", help="construire le cache de détections d'une séquence")
     d.add_argument("--config", required=True)
     d.set_defaults(func=_cmd_detect)
