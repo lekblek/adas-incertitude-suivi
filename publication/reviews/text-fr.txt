@@ -15,8 +15,8 @@ valeur pratique dans un suivi image 2D n’a toutefois pas, à notre connaissanc
 prédit deux variances de mesure à partir d’indices causaux de la détection (score, taille et position relatives
 de la boîte, netteté, luminosité) améliore-t-il l’erreur de position et la calibration par rapport à un R fixe ou
 à un R fonction du score ? Méthode. Trois filtres de Kalman à vitesse constante partagent détections,
-modèle de mouvement, Q et P₀ ; seul R diffère. L’évaluation, en association verrouillée par oracle, porte
-sur des scènes simulées (hypothèse H2) et sur cinq séquences de test de KITTI Tracking (hypothèse H1).
+modèle de mouvement, Q et P₀ ; seul R diffère. L’évaluation, en association verrouillée par oracle, porte sur
+des scènes simulées (hypothèse H2) et sur cinq séquences de test de KITTI Tracking (hypothèse H1).
 Protocoles, seuils et réglages ont été figés avant la lecture du test ; les métriques primaires de test n’ont été
 lues qu’une fois par domaine, les analyses supplémentaires sur le test étant signalées comme exploratoires.
 Résultats. En simulation hétéroscédastique, l’erreur moyenne est de 3,25 px (R fixe), 3,09 px (R confiance)
@@ -63,9 +63,9 @@ Le suivi multi-objets par détection repose, dans la lignée de SORT [1] et de D
 Kalman [3] dont la covariance de mesure R traduit la confiance accordée à chaque détection. En pratique, R
 est souvent une constante, alors que la qualité d’une détection varie fortement avec l’occlusion, la taille
 apparente, le flou ou l’éclairage [4]. Une covariance de mesure dépendant de la détection est plus
-informative si elle reflète réellement l’erreur ; elle est nuisible si elle est mal calibrée, car le gain de
-Kalman amplifie alors la confiance excessive. La question est d’autant plus ouverte que, dans une scène
-réelle, la « vérité » du centre d’un piéton dépend de conventions d’annotation.
+informative si elle reflète réellement l’erreur ; elle est nuisible si elle est mal calibrée, car le gain de Kalman
+amplifie alors la confiance excessive. La question est d’autant plus ouverte que, dans une scène réelle, la «
+vérité » du centre d’un piéton dépend de conventions d’annotation.
 Nous évaluons une question volontairement étroite : dans un suivi 2D en pixels, prédire R par un petit
 réseau améliore-t-il, selon des seuils fixés avant le test, l’erreur de position et la calibration par rapport à
 deux références raisonnables ? Les sorties sont des centres de boîtes en pixels ; rien n’est converti en
@@ -92,8 +92,8 @@ dérives du filtre pendant les occlusions [12] ; des bases 3D utilisent un filtr
 formulations probabilistes du suivi 3D ont été proposées [14].
 Incertitude aléatoire apprise et calibration. Estimer une variance dépendant de l’entrée par maximisation
 de la vraisemblance gaussienne remonte aux réseaux à sortie moyenne-variance [15] et sert de modèle
-d’incertitude aléatoire en vision [16]. La log-vraisemblance négative est un score propre [17] ; la
-calibration des réseaux profonds est étudiée dans [18].
+d’incertitude aléatoire en vision [16]. La log-vraisemblance négative est un score propre [17] ; la calibration
+des réseaux profonds est étudiée dans [18].
 Positionnement. Ces travaux montrent que l’idée est plausible. Ils ne répondent pas à la question testée ici :
 un gain pré-enregistré, sur des détections figées d’un détecteur courant, en association contrôlée, en 2D
 pixels, face à une règle simple fondée sur le score. C’est cette lacune, et non la nouveauté du principe, que
@@ -102,7 +102,7 @@ notre évaluation cible.
 
 
 
-                                                       2
+                                                        2
 3. Problématique, question de recherche et hypothèses
 Problématique. Mesurer, sans ambiguïté sur l’association ni sur les détections, la valeur ajoutée d’une
 covariance de mesure apprise.
@@ -112,10 +112,10 @@ couverture nominale 95 % par rapport à (A) un R fixe et (B) un R fonction du sc
 Hypothèses (seuils fixés a priori ; ce sont des choix de protocole, non des résultats établis).
     •    H1 (primaire, données réelles). Sur le sous-ensemble dégradé de séquences KITTI tenues à
          l’écart, l’erreur moyenne par séquence de (C) est inférieure d’au moins 5 % à celle de la meilleure
-         baseline, l’écart de couverture 95 % est réduit d’au moins 2 points de pourcentage (pp), les deux
-         IC bootstrap appariés à 95 % excluent 0 face aux deux baselines, et le taux d’images sans
-         prédiction n’excède aucune baseline de plus de 2 pp. Moins de 5 séquences de test ou moins de 30
-         trajectoires dégradées : « insuffisant ».
+         baseline, l’écart de couverture 95 % est réduit d’au moins 2 points de pourcentage (pp), les deux IC
+         bootstrap appariés à 95 % excluent 0 face aux deux baselines, et le taux d’images sans prédiction
+         n’excède aucune baseline de plus de 2 pp. Moins de 5 séquences de test ou moins de 30 trajectoires
+         dégradées : « insuffisant ».
     •    H2 (secondaire, simulation). Mêmes critères sur le scénario hétéroscédastique, avec 5 graines
          indépendantes.
     •    H3 (diagnostique). En suivi complet, l’IDF1 ne se dégrade pas de plus de 2 points et les
@@ -161,8 +161,8 @@ La Figure 1 résume le banc d’essai. Les trois comparateurs diffèrent uniquem
          la hauteur relatives de la boîte, la position relative du centre, la netteté (variance du laplacien) et la
          luminosité ; elles sont normalisées par des statistiques d’entraînement figées. La perte est la log-
          vraisemblance gaussienne 1⁄2 (logdet𝑅 + 𝑒 ⊤ 𝑅−1𝑒) des résidus détection − vérité, moyennée par
-         séquence puis entre séquences ; optimiseur Adam [19] (taux d’apprentissage 10−3, décroissance
-         de poids 10−4, au plus 300 époques, arrêt anticipé de patience 25 sur la validation), cinq
+         séquence puis entre séquences ; optimiseur Adam [19] (taux d’apprentissage 10−3, décroissance de
+         poids 10−4, au plus 300 époques, arrêt anticipé de patience 25 sur la validation), cinq
          initialisations (graines 11, 23, 37, 53, 71), entraînement sur GPU avec PyTorch [20].
 
 
@@ -254,24 +254,24 @@ est faible (écart-type 0,013 px). Parmi les ablations exploratoires, l’erreur
 écart de couverture (1,27 pp contre 3,59 pp pour le modèle complet).
 
 6.2 KITTI (H1)
-Tableau 2. Résultats principaux (moyenne non pondérée sur les unités ; couverture = fraction ; écart en pp ; manques
-= images éligibles sans prédiction). Unités : 5 scènes (simulation), 5 séquences de test (KITTI).
-Domaine / sous-ensemble                   Méthode            Erreur Couverture 95 Écart (pp)              Manques
-                                                               (px)            %                              (%)
-Simulation, hétéroscédastique, toutes R fixe                   3,25         0,924       2,64                 0,00
+Tableau 2. Résultats principaux (moyenne non pondérée sur les unités ; couverture = fraction ; écart en pp ; manques =
+images éligibles sans prédiction). Unités : 5 scènes (simulation), 5 séquences de test (KITTI).
+Domaine / sous-ensemble                    Méthode            Erreur        Couverture Écart (pp)           Manques
+                                                                (px)             95 %                           (%)
+Simulation, hétéroscédastique, toutes R fixe                    3,25             0,924       2,64              0,00
 images
-                                      R                         3,09              0,985           3,53          0,00
+                                      R                           3,09             0,985           3,53           0,00
                                       confiance
-                                      R appris                  3,08              0,986          3,59           0,00
-KITTI, test, dégradé (primaire)       R fixe                    7,03              0,847         13,54           3,55
-                                      R                         7,02              0,791         17,90           3,55
+                                      R appris                    3,08             0,986           3,59           0,00
+KITTI, test, dégradé (primaire)       R fixe                      7,03             0,847          13,54           3,55
+                                      R                           7,02             0,791          17,90           3,55
                                       confiance
-                                      R appris                  8,34              0,837         13,96           3,55
-KITTI, test, toutes images            R fixe                    9,54              0,857         11,26           9,66
+                                      R appris                    8,34             0,837          13,96           3,55
+KITTI, test, toutes images            R fixe                      9,54             0,857          11,26           9,66
 (exploratoire)
-                                      R                         8,89              0,803         16,75           9,66
+                                      R                           8,89             0,803          16,75           9,66
                                       confiance
-                                      R appris                 11,31              0,821         14,91           9,66
+                                      R appris                  11,31              0,821          14,91           9,66
 Sur le sous-ensemble dégradé (32 trajectoires dégradées, condition d’effectif ≥ 30 remplie de justesse),
 l’erreur moyenne par séquence est de 7,03 px (R fixe), 7,02 px (confiance) et 8,34 px (appris). La réduction
 d’erreur de l’appris (positive : l’appris est meilleur) vaut −1,31 px face à R fixe (IC 95 % [−4,17 ; 0,33]) et
@@ -285,7 +285,7 @@ séquence : −1,84 et −6,44.
 
 
 
-                                                         6
+                                                          6
 Figure 2. KITTI, test, sous-ensemble dégradé. Points : séquences ; traits gris : appariements ; losange et barre :
 moyenne et IC 95 % bootstrap (n = 5, peu fiable).
 
@@ -293,11 +293,11 @@ Tableau 3. KITTI, test, sous-ensemble dégradé : erreur par séquence. La séqu
 fait varier l’erreur de l’appris selon l’initialisation (écart-type 2,7 px sur ce sous-ensemble ; 3,7 px sur toutes les
 images).
 Séquence                   Traj.        Images éligibles         R fixe (px)       R confiance (px)      R appris (px)
-0010                            2                       13             9,45                     8,22              16,45
-0012                            1                       28             2,14                     2,16               2,18
-0014                            2                       34             7,24                     7,02               6,74
-0016                           18                      636             7,01                     7,01               7,39
-0017                            9                      171             9,32                    10,71               8,96
+0010                           2                        13             9,45                     8,22              16,45
+0012                           1                        28             2,14                     2,16               2,18
+0014                           2                        34             7,24                     7,02               6,74
+0016                          18                       636             7,01                     7,01               7,39
+0017                           9                       171             9,32                    10,71               8,96
 
 
 
@@ -355,10 +355,10 @@ l’appris de 1,5 à 2,1 px. Le signe du résultat KITTI dépend donc d’une se
 
 
                                                           8
-comme une preuve que l’appris est moins bon. Les ablations KITTI (sous-ensemble dégradé) donnent 6,84
-px pour la variance apprise constante, 8,24 px sans indices image et 7,99 px sans score, contre 8,34 px pour
-le modèle complet : la variance constante est meilleure que toutes les baselines (7,03 et 7,02 px), c’est-à-
-dire que les indices n’aident pas sur KITTI.
+comme une preuve que l’appris est moins bon. Les ablations KITTI (sous-ensemble dégradé) donnent
+6,84 px pour la variance apprise constante, 8,24 px sans indices image et 7,99 px sans score, contre 8,34 px
+pour le modèle complet : la variance constante est meilleure que toutes les baselines (7,03 et 7,02 px),
+c’est-à-dire que les indices n’aident pas sur KITTI.
 
 6.4 Extensions pré-spécifiées (E1–E3, exécutées après la revue interne)
 Pour répondre aux limites soulevées par la revue interne, trois extensions ont été spécifiées dans
@@ -412,18 +412,18 @@ images (5)
 d’équivalence ±5 % de l’erreur moyenne de la baseline ; rouge : moyenne et IC à 90 %. Les deux intervalles sont dans
 la bande.
 
-E3 — correction du biais avant le test. Le résidu moyen d’entraînement (détection − vérité terrain),
-(−3,8 ; 1,3) px sur 5513 appariements, a été estimé sur l’entraînement seul puis retranché à chaque boîte
-détectée pour toutes les méthodes ; réglages et MLP ont été refaits sur l’entraînement et la validation
-corrigés (Q = 30000, σ fixe = 8,0 px, (σ₀ ; g) = 4,0 ; 0,0, seuil de dégradation 0,980). Le test KITTI ayant
-déjà été lu une fois, il s’agit d’une seconde passe exploratoire. Sur le sous-ensemble dégradé (31
-trajectoires), les erreurs sont de 8,03 / 6,76 / 8,23 px, et de 12,05 / 10,11 / 12,31 px sur toutes les images.
-L’appris reste derrière la meilleure baseline (gain −21,8 %, variation de l’écart de couverture −1,6 pp), et
-toutes les comparaisons sont non concluantes (Tableau 5 ; IC bootstrap face à R fixe [−1,231 ; 0,754] px).
-Sans la séquence 0010, les différences appris − fixe et appris − confiance valent −0,24 et +0,14 px. La
-correction n’a pas réduit les erreurs moyennes par séquence des baselines par rapport à l’exécution non
-corrigée (7,03 / 7,02 px pour fixe et confiance sur le sous-ensemble dégradé) : le biais n’explique donc pas
-à lui seul le résultat KITTI ; avec cinq séquences, la question reste ouverte.
+E3 — correction du biais avant le test. Le résidu moyen d’entraînement (détection − vérité terrain), (−3,8 ;
+1,3) px sur 5513 appariements, a été estimé sur l’entraînement seul puis retranché à chaque boîte détectée
+pour toutes les méthodes ; réglages et MLP ont été refaits sur l’entraînement et la validation corrigés (Q =
+30000, σ fixe = 8,0 px, (σ₀ ; g) = 4,0 ; 0,0, seuil de dégradation 0,980). Le test KITTI ayant déjà été lu une
+fois, il s’agit d’une seconde passe exploratoire. Sur le sous-ensemble dégradé (31 trajectoires), les erreurs
+sont de 8,03 / 6,76 / 8,23 px, et de 12,05 / 10,11 / 12,31 px sur toutes les images. L’appris reste derrière la
+meilleure baseline (gain −21,8 %, variation de l’écart de couverture −1,6 pp), et toutes les comparaisons
+sont non concluantes (Tableau 5 ; IC bootstrap face à R fixe [−1,231 ; 0,754] px). Sans la séquence 0010,
+les différences appris − fixe et appris − confiance valent −0,24 et +0,14 px. La correction n’a pas réduit les
+erreurs moyennes par séquence des baselines par rapport à l’exécution non corrigée (7,03 / 7,02 px pour
+fixe et confiance sur le sous-ensemble dégradé) : le biais n’explique donc pas à lui seul le résultat KITTI ;
+avec cinq séquences, la question reste ouverte.
 
 7. Analyse des résultats
 Trois constats se dégagent. (1) Le réseau n’apporte pas de gain pré-enregistré en simulation, alors que le
@@ -436,8 +436,8 @@ des méthodes pourrait être dominée par la structure du biais de détection pl
 
 8. Discussion scientifique
 Pourquoi ce résultat ? Nous ne pouvons pas le déterminer ; nous formulons des hypothèses non testées sur
-le test et signalons ce que les analyses exploratoires suggèrent. (a) Un Q élevé (3 000 en simulation ; 30
-000 sur KITTI, au bord de la grille) rend le filtre proche de la mesure brute et réduit l’influence de R ; la
+le test et signalons ce que les analyses exploratoires suggèrent. (a) Un Q élevé (3 000 en simulation ; 30 000
+sur KITTI, au bord de la grille) rend le filtre proche de la mesure brute et réduit l’influence de R ; la
 sensibilité à Q sur la validation montre pourtant un avantage en erreur de l’appris à la plupart des valeurs de
 Q, qui ne se transfère pas au test : la validation (3 séquences) est trop petite pour départager une vraie
 amélioration d’un ajustement à ces séquences, d’autant que l’arrêt anticipé y utilise les mêmes données. (b)
@@ -612,12 +612,12 @@ occ5                                           3,02                             
 Annexe B. Hyperparamètres et réglages
 Tableau B1. Réglages retenus du suivi (choisis sur la validation par NLL de position ; test non utilisé).
 Paramètre                                           Simulation                    KITTI v1           KITTI v1-bc (E3)
-Q (px²/s⁴)                                                  3000                       30000                       30000
-P₀ (σ_u, σ_v, σ_u̇, σ_v̇)                         5 ; 5 ; 30 ; 30           10 ; 10 ; 60 ; 60           10 ; 10 ; 60 ; 60
-σ R fixe (px)                                                 4,0                          6,0                         8,0
-σ₀ ; g (R confiance)                                    4,0 ; 1,0                   4,0 ; 1,0                   4,0 ; 0,0
-Seuil « dégradé » (score)                                  0,600                        0,974                       0,980
-max_gap (images)                                                5                            5                           5
+Q (px²/s⁴)                                                  3000                      30000                           30000
+P₀ (σ_u, σ_v, σ_u̇, σ_v̇)                         5 ; 5 ; 30 ; 30           10 ; 10 ; 60 ; 60               10 ; 10 ; 60 ; 60
+σ R fixe (px)                                                 4,0                         6,0                             8,0
+σ₀ ; g (R confiance)                                    4,0 ; 1,0                   4,0 ; 1,0                       4,0 ; 0,0
+Seuil « dégradé » (score)                                  0,600                       0,974                           0,980
+max_gap (images)                                                5                           5                               5
 
 
 Tableau B2. Grilles de recherche, entraînement, graines et réglages statistiques. La grille de Q atteint son bord

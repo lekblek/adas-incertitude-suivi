@@ -32,3 +32,6 @@ Chaque entrée est interrogée sur Crossref (DOI) ou l'API arXiv ; le fichier `r
 | chiu2021 | arxiv:2001.05673 | VÉRIFIÉE | Chiu et al., 2020, « Probabilistic 3D Multi-Object Tracking for Autonomous Driving » — prépublication arXiv | suivi 3D probabiliste |
 
 **27 / 27 entrées vérifiées.**
+
+## Contrôle complémentaire des versions publiées (2 décembre 2026)
+Requêtes Crossref par titre (sans identifiant personnel). **Confirmées par DOI** : ByteTrack (ECCV 2022), OC-SORT (CVPR 2023), AB3DMOT (IROS 2020), Chiu et al. (ICRA 2021 ; le titre publié diffère légèrement de la version arXiv). **Non confirmées par DOI** (pas de DOI Crossref pour ces actes) : Backprop KF (NeurIPS 2016), Adam (ICLR 2015), Kendall & Gal (NeurIPS 2017), Guo et al. (ICML 2017), PyTorch (NeurIPS 2019) ; les venues sont indiquées de mémoire et à vérifier sur les pages des actes. Les références du manuscrit pointent vers les versions arXiv citées.

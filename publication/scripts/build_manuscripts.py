@@ -92,7 +92,7 @@ def main() -> None:
                "--citeproc", "--bibliography", str(PUB / "bibliography/references.bib"),
                "--csl", str(PUB / "manuscript/templates/ieee.csl"),
                "--reference-doc", str(PUB / "manuscript/templates/reference.docx"),
-               "--resource-path", str(SRC), "-M", "link-citations=true", "-M", "reference-section-title="]
+               "--resource-path", str(SRC), *(["--lua-filter", str(PUB / "scripts/fr_typography.lua")] if lang == "fr" else []), "-M", "link-citations=true", "-M", "reference-section-title="]
         subprocess.run(cmd, check=True, cwd=SRC)
         tmp.unlink()
         keep_tables_together(out)
