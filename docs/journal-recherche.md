@@ -40,3 +40,6 @@ Ne pas remplacer les entrées antérieures : ajouter une nouvelle entrée datée
 
 ## 2026-12-02 — Phase 01 simulateur (type : prévu)
 Simulateur implémenté, 8 tests verts, hashes reproductibles (voir `docs/preuve-phases/phase-01.md`). Aucun résultat scientifique. Rappel : q_t latent relie bruit et indices observables ; hypothèse favorable au modèle appris, à signaler dans l'article.
+
+## 2026-12-02 — Phase 02 filtres (type : prévu)
+Kalman (Joseph, Cholesky, erreurs explicites), providers `fixed` et `confidence`, moteur commun locked/online, évaluation de base (dénominateurs, miss_rate, couverture 50/80/95, NLL), CLI `run`. 22 tests verts. Run de fumée non réglé sans portée scientifique (voir phase-02.md).

@@ -1,0 +1,10 @@
+# Expérience de fumée : valeurs de développement, NON réglées (pas un résultat).
+simulation_config: configs/simulation/smoke.yaml
+methods: [fixed, confidence]
+fixed: {sigma_px: 4.0}
+confidence: {sigma_px: 3.0, gain: 2.0}
+tracker:
+  kalman: {q: 30.0, p0_std: [10.0, 10.0, 30.0, 30.0]}
+  max_gap: 5
+degraded_score_threshold: 0.6
+run_online: true
