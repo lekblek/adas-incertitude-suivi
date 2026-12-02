@@ -1,0 +1,79 @@
+ablation_checkpoint_sha256:
+  const/model_seed11.pt: 5d535eb6a9f7334c2a7d1d72644de3da36cf33bfbd0571c24c089cdd5811eadd
+  const/model_seed23.pt: 36b3128cd96e9464b566511e4fc99759c33710937f6aa35fbe365c8aa2e5ba4b
+  const/model_seed37.pt: e3ad9e15cedf046285ce7966360121f7f37d62946acc58e24897720219c57329
+  const/model_seed53.pt: daceb71fd4182ec800055d50c90904dfe056ddf9db6cbf74860260cf5869bf45
+  const/model_seed71.pt: ef6a082aa208ff8993887cffb58f26c637a7c5a7066fd25c25af46ea7081a698
+  noimage/model_seed11.pt: b3dcf76509189e63067e2d2c35e2f430403f9c54a1711106cc9242b0bee757d3
+  noimage/model_seed23.pt: 36b671cbb14da8f03cd00cb4a3b71f8803f124efcc4730120cab4536f5428363
+  noimage/model_seed37.pt: a6d106f40b100d9c0ea28ddb155d167add25e75480b3b1b16980d165ca051b30
+  noimage/model_seed53.pt: 0227080d0fd2652daeef1bbbe4495ee17333b6ccfd2e701961927de856817da6
+  noimage/model_seed71.pt: a903703cc05eb5fabd8ee377951fa4fa9003258c3dc8e9d291fee353eaa848d8
+  noscore/model_seed11.pt: 84f2d7e4526bcb340f97b54deeee74b64802984a6fa121afe7c8311659530def
+  noscore/model_seed23.pt: 5f9c27a242f7cd65809f925b43ded86132c8620af50896ba7a4633ce645663ee
+  noscore/model_seed37.pt: 841b48e16b9b91c987043f0eeaf7bc3506737661cac164b14a235d1b3941714d
+  noscore/model_seed53.pt: deeb530b68a2ebd69d67fe400691612a3c65696477ed615425af9078aa738369
+  noscore/model_seed71.pt: 1a5cee1ad9949708fca628b062cb3f84d45e1efcd7a67f9f8313cdba4a2fbc78
+checkpoint_paths:
+  const/model_seed11.pt: results\models\kitti_ablation_const\model_seed11.pt
+  const/model_seed23.pt: results\models\kitti_ablation_const\model_seed23.pt
+  const/model_seed37.pt: results\models\kitti_ablation_const\model_seed37.pt
+  const/model_seed53.pt: results\models\kitti_ablation_const\model_seed53.pt
+  const/model_seed71.pt: results\models\kitti_ablation_const\model_seed71.pt
+  model_seed11.pt: results\models\kitti_v1\model_seed11.pt
+  model_seed23.pt: results\models\kitti_v1\model_seed23.pt
+  model_seed37.pt: results\models\kitti_v1\model_seed37.pt
+  model_seed53.pt: results\models\kitti_v1\model_seed53.pt
+  model_seed71.pt: results\models\kitti_v1\model_seed71.pt
+  noimage/model_seed11.pt: results\models\kitti_ablation_noimage\model_seed11.pt
+  noimage/model_seed23.pt: results\models\kitti_ablation_noimage\model_seed23.pt
+  noimage/model_seed37.pt: results\models\kitti_ablation_noimage\model_seed37.pt
+  noimage/model_seed53.pt: results\models\kitti_ablation_noimage\model_seed53.pt
+  noimage/model_seed71.pt: results\models\kitti_ablation_noimage\model_seed71.pt
+  noscore/model_seed11.pt: results\models\kitti_ablation_noscore\model_seed11.pt
+  noscore/model_seed23.pt: results\models\kitti_ablation_noscore\model_seed23.pt
+  noscore/model_seed37.pt: results\models\kitti_ablation_noscore\model_seed37.pt
+  noscore/model_seed53.pt: results\models\kitti_ablation_noscore\model_seed53.pt
+  noscore/model_seed71.pt: results\models\kitti_ablation_noscore\model_seed71.pt
+checkpoint_sha256:
+  model_seed11.pt: 7ae1a7b7276b4b124d407b70fc4acd561432315840f769dc84e04630252e1028
+  model_seed23.pt: abc9c4b04e8535550f8c00cd955389af8226a5cdc6d4d724aca026652ee27638
+  model_seed37.pt: e1ec27a0f7ac13237bf5897887d1eae2ea7cbfa1b5083f26a8a4c239730642ff
+  model_seed53.pt: 20d7b5be9f27668d2da707b8164e257c15dc05a426b5c4b776f46d14a00fd0d3
+  model_seed71.pt: 418ddab3d28e963e1eb80b7dd4f76851c6a2550321359ae07d46d42824c1063b
+degraded_trajectory: "trajectoire \xE9ligible avec au moins une image d\xE9grad\xE9\
+  e"
+detections_sha256:
+  '0000': e4ecf275266d6e9569fe286800550688d442fe1944f3ef07c8ad640129b21637
+  '0001': 0d3753a83af01cd94995d33d185e665de96f25431208ec4ae2f84abf6e86948a
+  '0002': 13cc03269828ddd3130529bc6eabc56d0f8854777addb88e2225e035320c4ea5
+  '0004': 722316815c95802c656ab883a42e129cb2b56bd6a3b120f32e7261509188f487
+  '0007': a6d6deaaa7568dfe8406db3c6f9227b69e8c7c6d6955c18d5ff3826edd132cea
+  0009: 7ce9c14df982e9b7912da0c41a00e9c4cdc79a3187a9b7871e0dca51523bda48
+  '0010': 2b8f76b65a5ca69910069e672d8b9a8c87db49643e965451e90a6006bb1a3c16
+  '0011': b6bbc841794cab478df372467c15da17878d69f007518394708004f66d599d53
+  '0012': f213c5ebc2c6ba6b0c54fc213818171687217432e0787637013463328bdc98c6
+  '0013': 632f386e39f34076733e7574480e44514d47b856a605c232517fe22db1024218
+  '0014': 6241a44087d032840ada97d0ea16017d0fb4782362bc0a20edd4309dcc658ec0
+  '0015': 610db2c29982ae59c4a9fa038959229e8ad922f9d58cfc3879593b2adeb4482f
+  '0016': c78a2a812d0b691d4e714b186a6dd9aa91837f24a5fdeffade4fe97ec77e3f66
+  '0017': 03b3329abfb65cc10dd2d9f45eafbb8fcc4d221885ae93aedbb71fa2e4bddabf
+  0019: f726ab73f82176d5a69764080e4549821ad39e910c66644d082f97b9ccde6c2f
+h1_primary: "sous-ensemble degraded, unit\xE9 = s\xE9quence de test, appris = moyenne\
+  \ des 5 graines"
+h3: "IDF1 et ID switches en mode online (HOTA non impl\xE9ment\xE9)"
+iou_match: 0.5
+sealed_by: voir git log de ce fichier
+split_file: configs\protocol\splits_v2.json
+split_file_sha256: af75c0cf039968db3e4094869fe6f3831fa4e95f1599a1b6284c7acc5f7c871b
+thresholds:
+  bootstrap_B: 10000
+  bootstrap_seed: 20261202
+  gain_min: 0.05
+  gap_min_pp: 2.0
+  min_degraded_trajectories: 30
+  min_units: 5
+  miss_max_pp: 2.0
+tuned_config: configs\tracking\tuned_kitti_v1.yaml
+tuned_config_sha256: 16fb366d5914b0a8538f86df9db1ba309cb49af538d4477592f260bd71beaa6b
+version: v1-kitti

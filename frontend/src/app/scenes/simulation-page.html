@@ -1,0 +1,110 @@
+<div class="layout">
+  <form class="panel" (submit)="$event.preventDefault(); submit()" aria-labelledby="params-title">
+    <h2 id="params-title">Paramètres de simulation</h2>
+    <p class="warn">
+      Les valeurs choisies définissent un monde artificiel : elles ne constituent pas une garantie statistique
+      sur des images réelles.
+    </p>
+    <label>Graine <input type="number" [value]="seed()" (input)="seed.set(num($event))" min="0" /></label>
+    <label>
+      Bruit de mesure σ (px)
+      <input type="number" [value]="sigma()" (input)="sigma.set(num($event))" min="0.5" max="50" step="0.5" />
+    </label>
+    <label>
+      Régime de bruit
+      <select [value]="kind()" (change)="setKind($event)">
+        <option value="constant">constant</option>
+        <option value="heteroscedastic">hétéroscédastique (qualité variable)</option>
+      </select>
+    </label>
+    <label>
+      Détections absentes (taux)
+      <input type="number" [value]="dropout()" (input)="dropout.set(num($event))" min="0" max="0.9" step="0.05" />
+    </label>
+    <label>
+      Début du trou d'occlusion (frame)
+      <input type="number" [value]="occStart()" (input)="occStart.set(num($event))" min="0" />
+    </label>
+    <label>
+      Durée du trou (frames, 0 = aucun)
+      <input type="number" [value]="occLen()" (input)="occLen.set(num($event))" min="0" max="40" />
+    </label>
+    <label>
+      Nombre de frames
+      <input type="number" [value]="nFrames()" (input)="nFrames.set(num($event))" min="20" max="600" step="10" />
+    </label>
+    <fieldset>
+      <legend>Méthodes comparées (mêmes observations)</legend>
+      @for (m of methodsList; track m) {
+        <label class="check">
+          <input
+            type="checkbox"
+            [checked]="chosen().includes(m)"
+            (change)="toggleMethod(m, $any($event.target).checked)"
+          />
+          {{ methodLabel[m] }}
+        </label>
+      }
+      <p class="hint">
+        Si le modèle appris est indisponible, l'API répond 409 et « modèle indisponible » est affiché : aucun résultat
+        factice. Réglages Q, P0, σ : ceux figés sur validation (configs/tracking/tuned_v1.yaml).
+      </p>
+    </fieldset>
+    <button type="submit" [disabled]="busy()">{{ busy() ? 'Calcul…' : 'Lancer la simulation' }}</button>
+  </form>
+
+  <section class="main" aria-live="polite" aria-labelledby="view-title">
+    <h2 id="view-title">Scène et comparaison</h2>
+    @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+    }
+    @if (info()) {
+      <p class="info">{{ info() }}</p>
+    }
+    @if (gt(); as g) {
+      <div class="banner sim" role="note">SIMULATION — vérité terrain artificielle (point noir). Unités : pixels image.</div>
+      <fieldset class="vis">
+        <legend>Afficher</legend>
+        @for (m of ranMethods(); track m) {
+          <label class="check">
+            <input
+              type="checkbox"
+              [checked]="visible().includes(m)"
+              (change)="toggleVisible(m, $any($event.target).checked)"
+            />
+            <span class="sw" [style.background]="methodColor[m]"></span>{{ methodLabel[m] }}
+          </label>
+        }
+      </fieldset>
+      <app-scene-viewer [gt]="g" [tracks]="tracks()" [frame]="frame()" [visible]="visible()" />
+      <p class="legend-text">
+        Boîtes grises = détections ; point noir = vérité terrain artificielle ; disque plein + ellipse pleine = état mis à
+        jour avec mesure ; disque creux + ellipse en pointillé = prédiction sans mesure (incertitude du modèle, 95 %).
+        Survol : R<sub>t</sub> et P⁺.
+      </p>
+      <app-player-controls [(frame)]="frame" [max]="maxFrame()" />
+      <div class="charts">
+        <app-line-chart
+          title="Erreur du centre par frame"
+          unit="erreur (px image)"
+          subtitle="moyenne sur les pistes présentes ; écart au point vrai artificiel ; vide = aucune prédiction"
+          [series]="errSeries()"
+          [frame]="frame()"
+        />
+        <app-line-chart
+          title="Surface de l'ellipse 95 % par frame"
+          unit="surface (px²)"
+          subtitle="incertitude du modèle (P⁺ position), pas une mesure de sécurité"
+          [series]="areaSeries()"
+          [frame]="frame()"
+        />
+      </div>
+      @if (sceneMetrics(); as sm) {
+        <app-metrics-table [byMethod]="sm" />
+      }
+      <p class="hint">Run reproductible : identifiant <code>{{ runId() }}</code> (dans l'adresse de la page).</p>
+    } @else if (!busy() && !error()) {
+      <p class="empty">Aucun run chargé : choisir des paramètres puis lancer la simulation.</p>
+    }
+  </section>
+</div>

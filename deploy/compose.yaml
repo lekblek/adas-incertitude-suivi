@@ -1,0 +1,17 @@
+# Démonstration LOCALE (prototype de recherche, pas un ADAS). Ports liés à 127.0.0.1 uniquement.
+services:
+  api:
+    build: { context: .., dockerfile: deploy/Dockerfile.backend }
+    ports: ["127.0.0.1:8000:8000"]
+    volumes:
+      - ../results:/app/results      # runs écrits ici ; checkpoints appris attendus sous results/models/
+    read_only: true
+    tmpfs: ["/tmp"]
+    mem_limit: 2g
+    cpus: 2
+  ui:
+    build: { context: .., dockerfile: deploy/Dockerfile.frontend }
+    ports: ["127.0.0.1:4200:80"]
+    depends_on: [api]
+    read_only: true
+    tmpfs: ["/var/cache/nginx", "/var/run", "/tmp"]

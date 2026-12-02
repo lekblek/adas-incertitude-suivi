@@ -1,0 +1,27 @@
+accel_sigma_px_s2: 3.0
+box_aspect: 0.4
+box_h_px:
+- 50.0
+- 120.0
+crossing: false
+dropout_rate: 0.1
+false_positive_rate: 0.0
+fps: 10.0
+height_px: 375
+jump_prob: 0.0
+jump_speed_px_s: 80.0
+n_frames: 150
+n_pedestrians: 3
+name: dropout10
+noise:
+  gain: 4.0
+  kind: constant
+  q_ar: 0.9
+  q_noise: 0.15
+  sigma_px: 4.0
+occlusions: []
+seed: 42
+speed_px_s:
+- 15.0
+- 60.0
+width_px: 1242

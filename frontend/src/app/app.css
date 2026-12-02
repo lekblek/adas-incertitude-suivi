@@ -1,0 +1,55 @@
+:host {
+  display: block;
+  font-family: system-ui, 'Segoe UI', sans-serif;
+  color: #1a1a1a;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 1rem 2rem;
+}
+header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  border-bottom: 2px solid #174a86;
+  margin-bottom: 1rem;
+}
+h1 {
+  font-size: 1.25rem;
+  margin: 0.8rem 0;
+}
+nav {
+  display: flex;
+  gap: 1rem;
+}
+nav a {
+  color: #0b3d75;
+  padding: 0.4rem 0.2rem;
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+}
+nav a.active {
+  border-bottom-color: #174a86;
+  font-weight: 600;
+}
+nav a:focus-visible,
+.skip:focus-visible {
+  outline: 3px solid #f5a300;
+}
+.skip {
+  position: absolute;
+  left: -9999px;
+}
+.skip:focus {
+  left: 0;
+  background: #fff;
+  padding: 0.3rem;
+}
+footer {
+  margin-top: 2rem;
+  font-size: 0.8rem;
+  color: #444;
+  border-top: 1px solid #ccc;
+  padding-top: 0.5rem;
+}

@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "adas-uncertainty"
+version = "0.1.0"
+description = "Suivi 2D sous incertitude (centres de boîtes en pixels) - étude de recherche"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "numpy",
+  "scipy",
+  "pydantic>=2",
+  "pyyaml",
+  "matplotlib",
+  "fastapi",
+  "uvicorn",
+  "pillow",
+  "opencv-python-headless",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff", "httpx", "mypy", "types-PyYAML"]
+ml = ["torch", "torchvision"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"

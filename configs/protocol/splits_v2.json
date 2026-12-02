@@ -1,0 +1,66 @@
+{
+  "dev_subset": [
+    "0000",
+    "0004"
+  ],
+  "eligible_counts": {
+    "0000": 2,
+    "0001": 3,
+    "0002": 1,
+    "0003": 0,
+    "0004": 5,
+    "0005": 0,
+    "0006": 0,
+    "0007": 2,
+    "0008": 0,
+    "0009": 1,
+    "0010": 2,
+    "0011": 5,
+    "0012": 1,
+    "0013": 40,
+    "0014": 2,
+    "0015": 11,
+    "0016": 18,
+    "0017": 9,
+    "0018": 0,
+    "0019": 62,
+    "0020": 0
+  },
+  "heavy_min_tracks": 9,
+  "reason": "splits_v1 donnait 4 s\u00e9quences de test utilisables (0018 sans pi\u00e9ton, 0019 = 62/76 trajectoires) et 23 trajectoires d'entra\u00eenement ; amendement avant toute m\u00e9trique de m\u00e9thode, fond\u00e9 sur des comptages",
+  "seed": 20261202,
+  "sha256": "38798f21fc59b0ac4de7bd29bc4d75d6ac9f3977b975afe3ea26c009a5609f61",
+  "split": {
+    "test": [
+      "0010",
+      "0012",
+      "0014",
+      "0016",
+      "0017"
+    ],
+    "train": [
+      "0000",
+      "0004",
+      "0007",
+      "0009",
+      "0011",
+      "0013",
+      "0019"
+    ],
+    "unused_no_eligible_pedestrian": [
+      "0003",
+      "0005",
+      "0006",
+      "0008",
+      "0018",
+      "0020"
+    ],
+    "validation": [
+      "0001",
+      "0002",
+      "0015"
+    ]
+  },
+  "supersedes": "splits_v1",
+  "version": "splits_v2"
+}
