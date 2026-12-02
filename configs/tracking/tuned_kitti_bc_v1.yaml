@@ -1,0 +1,30 @@
+bias_px:
+- -3.8158
+- 1.2775
+checkpoint_sha256:
+  model_seed11.pt: 8674d1c60a47841f6567121f2a29ff2b3b8f6bfc72bfe9d68389b9bfbd410b9b
+  model_seed23.pt: 7d6b3a5cd82b10bb1ef4e977d6855d0d447454bf7eb8143afe582570d0d26cd6
+  model_seed37.pt: 87742dfc2be465c7bbfeecd0fd91a8b0d4a56210fee1d1a209b3f0e3f904bfa5
+  model_seed53.pt: 68a8546290e49dbec6f0d1b19276b71f603774d5f4d39eefd9200dd1f1686421
+  model_seed71.pt: 9d9a225b5f9e3f348b7953c29b872081f1ce400bd0f3dd067f253e855c377126
+confidence:
+  gain: 0.0
+  sigma_px: 4.0
+degraded_score_threshold: 0.98
+fixed:
+  sigma_px: 8.0
+learned_checkpoints:
+  '11': results\models\kitti_bc\model_seed11.pt
+  '23': results\models\kitti_bc\model_seed23.pt
+  '37': results\models\kitti_bc\model_seed37.pt
+  '53': results\models\kitti_bc\model_seed53.pt
+  '71': results\models\kitti_bc\model_seed71.pt
+tracker:
+  kalman:
+    p0_std:
+    - 10.0
+    - 10.0
+    - 60.0
+    - 60.0
+    q: 30000.0
+  max_gap: 5

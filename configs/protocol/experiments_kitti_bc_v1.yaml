@@ -1,0 +1,40 @@
+ablation_checkpoint_sha256: {}
+bias_px:
+- -3.8158
+- 1.2775
+checkpoint_paths:
+  model_seed11.pt: results\models\kitti_bc\model_seed11.pt
+  model_seed23.pt: results\models\kitti_bc\model_seed23.pt
+  model_seed37.pt: results\models\kitti_bc\model_seed37.pt
+  model_seed53.pt: results\models\kitti_bc\model_seed53.pt
+  model_seed71.pt: results\models\kitti_bc\model_seed71.pt
+checkpoint_sha256:
+  model_seed11.pt: 8674d1c60a47841f6567121f2a29ff2b3b8f6bfc72bfe9d68389b9bfbd410b9b
+  model_seed23.pt: 7d6b3a5cd82b10bb1ef4e977d6855d0d447454bf7eb8143afe582570d0d26cd6
+  model_seed37.pt: 87742dfc2be465c7bbfeecd0fd91a8b0d4a56210fee1d1a209b3f0e3f904bfa5
+  model_seed53.pt: 68a8546290e49dbec6f0d1b19276b71f603774d5f4d39eefd9200dd1f1686421
+  model_seed71.pt: 9d9a225b5f9e3f348b7953c29b872081f1ce400bd0f3dd067f253e855c377126
+detections_sha256:
+  '0000': e4ecf275266d6e9569fe286800550688d442fe1944f3ef07c8ad640129b21637
+  '0001': 0d3753a83af01cd94995d33d185e665de96f25431208ec4ae2f84abf6e86948a
+  '0002': 13cc03269828ddd3130529bc6eabc56d0f8854777addb88e2225e035320c4ea5
+  '0004': 722316815c95802c656ab883a42e129cb2b56bd6a3b120f32e7261509188f487
+  '0007': a6d6deaaa7568dfe8406db3c6f9227b69e8c7c6d6955c18d5ff3826edd132cea
+  0009: 7ce9c14df982e9b7912da0c41a00e9c4cdc79a3187a9b7871e0dca51523bda48
+  '0010': 2b8f76b65a5ca69910069e672d8b9a8c87db49643e965451e90a6006bb1a3c16
+  '0011': b6bbc841794cab478df372467c15da17878d69f007518394708004f66d599d53
+  '0012': f213c5ebc2c6ba6b0c54fc213818171687217432e0787637013463328bdc98c6
+  '0013': 632f386e39f34076733e7574480e44514d47b856a605c232517fe22db1024218
+  '0014': 6241a44087d032840ada97d0ea16017d0fb4782362bc0a20edd4309dcc658ec0
+  '0015': 610db2c29982ae59c4a9fa038959229e8ad922f9d58cfc3879593b2adeb4482f
+  '0016': c78a2a812d0b691d4e714b186a6dd9aa91837f24a5fdeffade4fe97ec77e3f66
+  '0017': 03b3329abfb65cc10dd2d9f45eafbb8fcc4d221885ae93aedbb71fa2e4bddabf
+  0019: f726ab73f82176d5a69764080e4549821ad39e910c66644d082f97b9ccde6c2f
+note: "E3 : seconde passe exploratoire sur le test (d\xE9j\xE0 lu une fois par le\
+  \ protocole v1-kitti)."
+parent_protocol: configs/protocol/experiments_kitti_v1.yaml
+split_file: configs\protocol\splits_v2.json
+split_file_sha256: af75c0cf039968db3e4094869fe6f3831fa4e95f1599a1b6284c7acc5f7c871b
+tuned_config: configs\tracking\tuned_kitti_bc_v1.yaml
+tuned_config_sha256: 338d61bbbef24f9c2d70b53e7172277a9c2a88d8fae12c3baaa214e4be4e7337
+version: v1-kitti-bc
