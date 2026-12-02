@@ -34,6 +34,31 @@ def _cmd_detect(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_detect_kitti(args: argparse.Namespace) -> int:
+    import json
+
+    from adas_uncertainty.detector.adapter import TorchvisionFasterRCNN
+    from adas_uncertainty.detector.cache import build_cache, iter_frames
+    from adas_uncertainty.detector.run import LICENSE_NOTE, PRETRAIN_NOTE
+
+    split = json.loads(Path(args.split).read_text(encoding="utf-8"))["split"]
+    seqs = sorted(split["train"] + split["validation"] + split["test"])
+    root, out_root = Path(args.root), Path(args.out_root)
+    det = None
+    for sid in seqs:
+        out = out_root / sid
+        if (out / "manifest.json").exists():
+            print(sid, "déjà détectée (cache conservé)")
+            continue
+        det = det or TorchvisionFasterRCNN(args.score_threshold, args.device)
+        man = build_cache(
+            iter_frames(root / "image_02" / sid), det, sid, 10.0, out, license_note=LICENSE_NOTE,
+            pretraining_note=PRETRAIN_NOTE, score_threshold=args.score_threshold,
+            weights_sha256=det.weights_sha256(), weights_source=det.weights_url, versions=det.versions)
+        print(f"{sid}: {man.n_frames} frames, {man.n_detections} détections, sha256={man.detections_sha256}", flush=True)
+    return 0
+
+
 def _cmd_train_sim(args: argparse.Namespace) -> int:
     from adas_uncertainty.pipeline_sim import run_pipeline
 
@@ -141,6 +166,13 @@ def register(sub: Any) -> None:
     d = sub.add_parser("detect", help="construire le cache de détections d'une séquence")
     d.add_argument("--config", required=True)
     d.set_defaults(func=_cmd_detect)
+    dk = sub.add_parser("detect-kitti", help="détecteur figé sur les séquences KITTI du split v2 (cache hashé)")
+    dk.add_argument("--root", default="data/raw/kitti/training")
+    dk.add_argument("--split", default="configs/protocol/splits_v2.json")
+    dk.add_argument("--out-root", default="data/processed/detections/kitti")
+    dk.add_argument("--score-threshold", type=float, default=0.3)
+    dk.add_argument("--device", default="cuda")
+    dk.set_defaults(func=_cmd_detect_kitti)
     r = sub.add_parser("run", help="exécuter les filtres sur une scène simulée")
     r.add_argument("--config", required=True, help="YAML d'expérience (configs/tracking/*.yaml)")
     r.add_argument("--out-root", default="results/runs")
