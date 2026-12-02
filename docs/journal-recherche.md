@@ -43,3 +43,6 @@ Simulateur implémenté, 8 tests verts, hashes reproductibles (voir `docs/preuve
 
 ## 2026-12-02 — Phase 02 filtres (type : prévu)
 Kalman (Joseph, Cholesky, erreurs explicites), providers `fixed` et `confidence`, moteur commun locked/online, évaluation de base (dénominateurs, miss_rate, couverture 50/80/95, NLL), CLI `run`. 22 tests verts. Run de fumée non réglé sans portée scientifique (voir phase-02.md).
+
+## 2026-12-02 — Phase 03 détecteur (type : pré-test, décision)
+Décision : détecteur gelé = torchvision Faster R-CNN R50-FPN COCO_V1, personne, seuil 0,3 ; cache unique par séquence, hashé. Chaîne validée sur images synthétiques (0 détection, non représentatif). Piétons réels : attente de KITTI. Statut « partiellement terminée ».

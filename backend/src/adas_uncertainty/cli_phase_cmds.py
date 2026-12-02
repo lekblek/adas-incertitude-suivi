@@ -24,7 +24,19 @@ def _cmd_run(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_detect(args: argparse.Namespace) -> int:
+    from adas_uncertainty.detector.run import detect_from_config
+
+    man = detect_from_config(Path(args.config))
+    print(f"cache {man.sequence_id}: {man.n_frames} frames, {man.n_detections} détections, "
+          f"sha256={man.detections_sha256}")
+    return 0
+
+
 def register(sub: Any) -> None:
+    d = sub.add_parser("detect", help="construire le cache de détections d'une séquence")
+    d.add_argument("--config", required=True)
+    d.set_defaults(func=_cmd_detect)
     r = sub.add_parser("run", help="exécuter les filtres sur une scène simulée")
     r.add_argument("--config", required=True, help="YAML d'expérience (configs/tracking/*.yaml)")
     r.add_argument("--out-root", default="results/runs")

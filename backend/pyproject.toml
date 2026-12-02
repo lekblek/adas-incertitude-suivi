@@ -16,6 +16,7 @@ dependencies = [
   "fastapi",
   "uvicorn",
   "pillow",
+  "opencv-python-headless",
 ]
 
 [project.optional-dependencies]

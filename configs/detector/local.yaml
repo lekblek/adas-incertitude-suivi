@@ -1,0 +1,8 @@
+# Détecteur figé : Faster R-CNN ResNet-50 FPN (torchvision, COCO_V1), classe « person ».
+# Le seuil est fixé UNE fois pour tout le projet (cache partagé par les trois méthodes).
+sequence_id: demo-clip
+input: data/raw/demo/frames   # dossier d'images ou fichier vidéo (hors Git)
+fps: 10.0
+out_dir: data/processed/detections/demo-clip
+score_threshold: 0.3
+device: cuda

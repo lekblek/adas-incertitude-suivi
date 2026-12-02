@@ -8,8 +8,8 @@ Dernière mise à jour : 2026-12-02, après la phase 01. Dernier commit : voir `
 | 00 environnement | terminée | `docs/preuve-phases/phase-00.md` |
 | 01 simulateur | terminée | `docs/preuve-phases/phase-01.md` |
 | 02 filtres + éval basique | terminée (A et B) | `docs/preuve-phases/phase-02.md` |
-| 03 détecteur figé | **à faire (prochaine)** | |
-| 04 API FastAPI | à faire | |
+| 03 détecteur figé | partielle (chaîne OK, clip réel en attente KITTI) | `phase-03.md` |
+| 04 API FastAPI | **à faire (prochaine)** | |
 | 05 Angular | à faire | |
 | 06 KITTI + split | à faire (nécessite l'accès KITTI) | |
 | 07 R appris | à faire | |
