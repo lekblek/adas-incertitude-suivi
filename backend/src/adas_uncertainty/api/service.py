@@ -22,12 +22,24 @@ from .schemas import ExperimentConfigIn
 RUN_ID_RE = re.compile(r"^[0-9a-f]{16}$")
 SCENE_ID_RE = re.compile(r"^[a-z0-9_]+-s\d{1,10}$")
 
-DEFAULT_EXPERIMENT = {
-    "fixed": {"sigma_px": 4.0},
-    "confidence": {"sigma_px": 3.0, "gain": 2.0},
-    "tracker": {"kalman": {"q": 30.0, "p0_std": [10.0, 10.0, 30.0, 30.0]}, "max_gap": 5},
-    "degraded_score_threshold": 0.6,
-}
+def _default_experiment() -> dict[str, Any]:
+    """Réglages figés sur validation (configs/tracking/tuned_v1.yaml) s'ils existent, sinon valeurs de repli."""
+    import os
+
+    import yaml
+
+    p = Path(os.environ.get("ADAS_TUNED", "configs/tracking/tuned_v1.yaml"))
+    if p.exists():
+        t = yaml.safe_load(p.read_text(encoding="utf-8"))
+        return {k: t[k] for k in ("fixed", "confidence", "tracker", "degraded_score_threshold")}
+    return {
+        "fixed": {"sigma_px": 4.0}, "confidence": {"sigma_px": 3.0, "gain": 2.0},
+        "tracker": {"kalman": {"q": 30.0, "p0_std": [10.0, 10.0, 30.0, 30.0]}, "max_gap": 5},
+        "degraded_score_threshold": 0.6,
+    }
+
+
+DEFAULT_EXPERIMENT = _default_experiment()
 
 
 class ApiError(Exception):

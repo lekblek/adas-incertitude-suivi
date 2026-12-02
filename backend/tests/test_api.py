@@ -88,3 +88,15 @@ def test_409_incomplete_and_path_traversal(client) -> None:
 def test_429_when_run_active(client) -> None:
     client.app.state.mgr._active = "busy"
     assert client.post("/api/v1/experiments", json=CFG).status_code == 429
+
+
+def test_list_runs_and_ground_truth_for_simulated_run(client) -> None:
+    run_id = client.post("/api/v1/experiments", json=CFG).json()["run_id"]
+    assert _wait(client, run_id)["status"] == "succeeded"
+    lst = client.get("/api/v1/experiments").json()
+    assert lst["total"] == 1 and lst["items"][0]["run_id"] == run_id
+    metrics = client.get(f"/api/v1/experiments/{run_id}/metrics").json()["metrics"]
+    scene_id = next(iter(metrics))
+    gt = client.get(f"/api/v1/experiments/{run_id}/ground-truth?scene_id={scene_id}").json()
+    assert gt["origin"] == "simulated" and gt["unit"] == "px" and len(gt["centers_px"]) == 2
+    assert client.get(f"/api/v1/experiments/{run_id}/ground-truth?scene_id=zzz-s1").status_code == 404

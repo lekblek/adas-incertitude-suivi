@@ -72,3 +72,6 @@ Réglage de validation (grille finale Q ∈ {3…30000}) : optimum **intérieur*
 
 ## 2026-12-02 — Évaluation de test de simulation exécutée (type : post-test, protocole scellé)
 Run 6c1c41e33bf46acb (commit de scellement 04886c9), une seule exécution. **H2 non soutenue** : gain d'erreur du modèle appris vs meilleure baseline +0,18 % (seuil 5 %), écart de couverture non amélioré (−0,94 pp ; seuil +2 pp), IC face à « confidence » incluant 0. Résultat négatif, aucun réglage après test. Pistes (nouvelle hypothèse, non rétroactive) : Q par régime, modèle de mouvement adapté. Observation exploratoire : l'ablation « const » a le plus petit écart de couverture sur hetero.
+
+## 2026-12-02 — Phase 05 interface Angular (type : prévu)
+Application créée et vérifiée (9 tests Vitest, build, essai navigateur avec API réelle, clavier, rechargement par run_id). L'API sert désormais les réglages validés (tuned_v1.yaml) ; deux endpoints ajoutés (liste des runs, vérité terrain artificielle des runs simulés). Aucun résultat scientifique nouveau.

@@ -16,6 +16,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
 
 import adas_uncertainty
+from adas_uncertainty.sim.generator import generate
+from adas_uncertainty.sim.models import SimConfig
 from adas_uncertainty.tracking.kalman import CHI2_2_95
 
 from .schemas import (
@@ -28,7 +30,7 @@ from .schemas import (
     SceneSummary,
     TrackStateOut,
 )
-from .service import ApiError, RunManager, list_scene_ids, resolve_scene
+from .service import RUN_ID_RE, ApiError, RunManager, list_scene_ids, resolve_scene
 
 PAGE_MAX = 500
 
@@ -43,7 +45,7 @@ def _ellipse(P: list[list[float]]) -> Ellipse95:
 
 def create_app(runs_root: Path | None = None, learned_checkpoint: Path | None = None) -> FastAPI:
     root = runs_root or Path(os.environ.get("ADAS_RUNS_DIR", "results/api_runs"))
-    ckpt = learned_checkpoint or Path(os.environ.get("ADAS_LEARNED_CKPT", "results/models/r_v1/model.pt"))
+    ckpt = learned_checkpoint or Path(os.environ.get("ADAS_LEARNED_CKPT", "results/models/r_v1/model_seed11.pt"))
     mgr = RunManager(root, ckpt)
     app = FastAPI(title="ADAS incertitude suivi — API locale de recherche", version="1.0.0")
     app.state.mgr = mgr
@@ -102,6 +104,19 @@ def create_app(runs_root: Path | None = None, learned_checkpoint: Path | None = 
         return Page(items=items, next_cursor=str(cursor + limit) if cursor + limit < len(flat) else None,
                     total=len(flat))
 
+    @app.get("/api/v1/experiments")
+    def list_experiments(cursor: int = Query(0, ge=0), limit: int = Query(20, ge=1, le=100)) -> dict[str, Any]:
+        ids = sorted((d.name for d in mgr.root.iterdir() if d.is_dir() and RUN_ID_RE.match(d.name)),
+                     key=lambda n: -(mgr.root / n).stat().st_mtime) if mgr.root.exists() else []
+        items = []
+        for rid in ids[cursor:cursor + limit]:
+            try:
+                items.append(mgr.get_status(rid))
+            except ApiError:
+                continue
+        return {"items": items, "total": len(ids),
+                "next_cursor": str(cursor + limit) if cursor + limit < len(ids) else None}
+
     @app.post("/api/v1/experiments", status_code=202)
     def create_experiment(cfg: ExperimentConfigIn) -> dict[str, Any]:
         return mgr.submit(cfg)
@@ -129,6 +144,24 @@ def create_app(runs_root: Path | None = None, learned_checkpoint: Path | None = 
                 total += 1
         return Page(items=items, next_cursor=str(cursor + limit) if cursor + limit < total else None,
                     total=total)
+
+    @app.get("/api/v1/experiments/{run_id}/ground-truth")
+    def ground_truth(run_id: str, scene_id: str) -> dict[str, Any]:
+        """Vérité terrain ARTIFICIELLE d'un run simulé (affichage et évaluation, jamais entrée tracker)."""
+        d = mgr.run_dir_done(run_id)
+        cfgs = json.loads((d / "config.json").read_text(encoding="utf-8"))["simulations"]
+        for c in cfgs:
+            sim = generate(SimConfig.model_validate(c))
+            if sim.scene.scene_id == scene_id:
+                return {"origin": "simulated", "label": "SIMULATION - vérité terrain artificielle",
+                        "scene_id": scene_id, "unit": "px", "timestamps_s": sim.scene.timestamps_s,
+                        "width_px": sim.scene.width_px, "height_px": sim.scene.height_px,
+                        "centers_px": [[[s[0], s[1]] for s in ped] for ped in sim.ground_truth.states],
+                        "occluded": sim.ground_truth.occluded,
+                        "observations": [[{"detection_id": x.detection_id,
+                                           "bbox_xyxy_px": x.bbox_xyxy_px, "score": x.score}
+                                          for x in fr] for fr in sim.scene.detections]}
+        raise ApiError(404, "scène inconnue pour ce run")
 
     @app.get("/api/v1/experiments/{run_id}/metrics")
     def metrics(run_id: str) -> dict[str, Any]:
