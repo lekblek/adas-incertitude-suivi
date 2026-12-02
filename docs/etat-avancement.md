@@ -1,0 +1,34 @@
+# État d'avancement (point de reprise)
+
+Dernière mise à jour : 2026-12-02, après la phase 01. Dernier commit : voir `git log`.
+
+## Phases
+| Phase | Statut | Preuve |
+| --- | --- | --- |
+| 00 environnement | terminée | `docs/preuve-phases/phase-00.md` |
+| 01 simulateur | terminée | `docs/preuve-phases/phase-01.md` |
+| 02 filtres + éval basique | **à faire (prochaine)** | |
+| 03 détecteur figé | à faire | |
+| 04 API FastAPI | à faire | |
+| 05 Angular | à faire | |
+| 06 KITTI + split | à faire (nécessite l'accès KITTI) | |
+| 07 R appris | à faire | |
+| 08–11 | à faire | |
+
+## Environnement
+Python 3.12.10 dans `.venv` (PyTorch 2.11.0+cu128, CUDA OK), Node 24.22.3. Lock : `backend/requirements-lock.txt`.
+
+## Reprise
+```powershell
+cd C:\Users\blek\Documents\projects\adas-incertitude-suivi
+.\.venv\Scripts\python.exe -m pytest backend/tests -q
+.\.venv\Scripts\python.exe -m ruff check backend
+```
+Puis phase 02 selon `docs/14-feuille-de-route.md`. Clarifications C1–C6 : `docs/journal-recherche.md`.
+
+## Blocage prévisible
+Phase 06 : KITTI Tracking (images caméra gauche + labels + calib/oxts si besoin) à télécharger manuellement après connexion sur le site KITTI ; chemin attendu `data/raw/kitti/`. Tout le reste avance sans.
+
+## Notes d'implémentation
+- Écrire les fichiers avec l'outil Write (les gros heredocs shell ont échoué une fois).
+- `results/` non versionné ; les exports finaux utiles iront dans `paper/`.
