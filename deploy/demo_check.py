@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import io
 import json
+import pathlib
 import re
 import subprocess
 import sys
@@ -56,15 +57,15 @@ def main() -> int:
     check("chemin arbitraire refusé", s in (404, 422), str(s))
     # audit dépôt : médias tiers et secrets dans les fichiers suivis par Git
     files = subprocess.check_output(["git", "ls-files"], text=True).splitlines()
-    media = [f for f in files if re.search(r"\.(jpg|jpeg|mp4|avi|zip|pt|pth)$", f, re.I)
+    media = [f for f in files if re.search(r"\.(jpg|jpeg|mp4|avi|zip|pt|pth)$", f, re.IGNORECASE)
              or (f.lower().endswith(".png") and not f.startswith("paper/figures/"))]
     check("aucun média/poids/archive suivi par Git (hors figures générées)", not media, str(media))
-    pat = re.compile(r"(api[_-]?key|secret|password|token)\s*[:=]\s*['\"][^'\"]{8,}", re.I)
+    pat = re.compile(r"(api[_-]?key|secret|password|token)\s*[:=]\s*['\"][^'\"]{8,}", re.IGNORECASE)
     leaks = []
     for f in files:
         if f.endswith((".py", ".ts", ".yaml", ".yml", ".json", ".md", ".ps1", ".env")) and "package-lock" not in f:
             try:
-                txt = open(f, encoding="utf-8").read()
+                txt = pathlib.Path(f).read_text(encoding="utf-8")
             except (OSError, UnicodeDecodeError):
                 continue
             if pat.search(txt):
