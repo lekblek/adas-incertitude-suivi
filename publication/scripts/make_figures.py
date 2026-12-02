@@ -32,13 +32,13 @@ TXT = {
            "sim": "Simulation (hétéroscédastique, toutes images)", "kitti": "KITTI (test, sous-ensemble dégradé)",
            "q": "Q (px²/s⁴)", "kv": "KITTI validation", "sv": "Simulation hétéroscédastique, validation",
            "res_u": "Résidu u : détection − GT (px)", "res_v": "Résidu v : détection − GT (px)", "n": "effectif",
-           "mean_bias": "moyenne", "arch_title": "Architecture : un seul facteur varie, la covariance de mesure R"},
+           "mean_bias": "moyenne", "margin": "marge ±5 %", "ci90": "IC 90 % (moyenne)", "diffx": "Δ erreur (px), appris vs", "arch_title": "Architecture : un seul facteur varie, la covariance de mesure R"},
     "en": {"err": "Centre error (px)", "gap": "95 % coverage gap (pp)", "unit_scene": "Scene (seed)",
            "unit_seq": "KITTI sequence", "mean": "Mean ± 95 % bootstrap CI (n = 5)",
            "sim": "Simulation (heteroscedastic, all frames)", "kitti": "KITTI (test, degraded subset)",
            "q": "Q (px²/s⁴)", "kv": "KITTI validation", "sv": "Simulated heteroscedastic, validation",
            "res_u": "Residual u: detection − GT (px)", "res_v": "Residual v: detection − GT (px)", "n": "count",
-           "mean_bias": "mean", "arch_title": "Architecture: a single factor varies, the measurement covariance R"},
+           "mean_bias": "mean", "margin": "margin ±5 %", "ci90": "90 % CI (mean)", "diffx": "Δ error (px), learned vs", "arch_title": "Architecture: a single factor varies, the measurement covariance R"},
 }
 
 
@@ -125,6 +125,29 @@ def fig_residuals(lang: str) -> None:
     save(fig, "fig_residuals_kitti_train", lang)
 
 
+def fig_equivalence(d: dict, lang: str) -> None:
+    """E1/E2 : différences appariées par graine (baseline - appris) avec marge d'équivalence ±5 %."""
+    t = TXT[lang]
+    e = per_unit(d["e1_raw"], "hetero", "all", "mean_l2")
+    units = sorted(e["learned"])
+    fig, axs = plt.subplots(1, 2, figsize=(7.2, 2.9), sharey=False)
+    for ax, b in zip(axs, ("fixed", "confidence"), strict=True):
+        diff = np.array([e[b][u] - e["learned"][u] for u in units])
+        margin = 0.05 * np.mean([e[b][u] for u in units])
+        ax.axvspan(-margin, margin, color="#d3ecd9", alpha=0.8, label=t["margin"])
+        ax.hist(diff, bins=15, color="#7a7a7a", edgecolor="white", lw=0.3)
+        m = diff.mean()
+        se = diff.std(ddof=1) / np.sqrt(diff.size)
+        ax.axvline(0, color="black", lw=0.8, ls=":")
+        ax.errorbar(m, ax.get_ylim()[1] * 0.92, xerr=1.6449 * se, color="#c0392b", marker="D", ms=4, capsize=3, lw=1.4,
+                    label=t["ci90"])
+        ax.set_xlabel(f"{t['diffx']} {LABELS[lang][b]}")
+        ax.set_ylabel(t["n"])
+        ax.legend(frameon=False, fontsize=7)
+    fig.tight_layout()
+    save(fig, "fig_equivalence_e1", lang)
+
+
 def fig_architecture(lang: str) -> None:
     t = TXT[lang]
     fr = lang == "fr"
@@ -174,6 +197,7 @@ def main() -> None:
         fig_sensitivity(d, lang)
         fig_residuals(lang)
         fig_architecture(lang)
+        fig_equivalence(d, lang)
     print("figures:", len(list(SVG.glob("*.svg"))), "svg,", len(list(PNG.glob("*.png"))), "png")
 
 

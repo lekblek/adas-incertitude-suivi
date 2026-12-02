@@ -1,6 +1,6 @@
 ---
 title: "Covariance de mesure apprise dans un filtre de Kalman pour le suivi 2D de piétons : une évaluation contrôlée, pré-enregistrée, aux résultats négatifs en simulation et sur KITTI"
-author: "Blek Gedeon [affiliation et ORCID à renseigner]"
+author: "Blek Gedeon, chercheur indépendant"
 date: "2 décembre 2026 — version de travail, non soumise"
 lang: fr-FR
 ---
@@ -9,7 +9,7 @@ lang: fr-FR
 
 # Résumé
 
-**Contexte.** Dans un suivi de piétons fondé sur un filtre de Kalman, la covariance de mesure R est le plus souvent un réglage global. Faire dépendre R de la qualité de chaque détection est une idée ancienne ; sa valeur pratique dans un suivi image 2D n'a toutefois pas, à notre connaissance, été établie par une évaluation contrôlée et pré-enregistrée. **Question.** Un petit réseau (MLP à deux couches de 32 unités) qui prédit deux variances de mesure à partir d'indices causaux de la détection (score, taille et position relatives de la boîte, netteté, luminosité) améliore-t-il l'erreur de position et la calibration par rapport à un R fixe ou à un R fonction du score ? **Méthode.** Trois filtres de Kalman à vitesse constante partagent détections, modèle de mouvement, Q et P₀ ; seul R diffère. L'évaluation, en association verrouillée par oracle, porte sur des scènes simulées (hypothèse H2) et sur cinq séquences de test de KITTI Tracking (hypothèse H1). Protocoles, seuils et réglages ont été figés avant la lecture du test ; les métriques primaires de test n'ont été lues qu'une fois par domaine, les analyses supplémentaires sur le test étant signalées comme exploratoires. **Résultats.** En simulation hétéroscédastique, l'erreur moyenne est de {{s_err_fixed}} px (R fixe), {{s_err_confidence}} px (R confiance) et {{s_err_learned}} px (R appris) ; le gain de l'appris sur la meilleure baseline est de {{h2_gain}} % pour un seuil de 5 %. Sur KITTI (sous-ensemble dégradé, {{h1_n_deg_traj}} trajectoires), l'erreur est de {{k_err_fixed}}, {{k_err_confidence}} et {{k_err_learned}} px : l'appris est moins bon ({{h1_gain}} %). H2 et H1 ne sont pas soutenues. **Conclusion.** Dans ce cadre, prédire R à partir d'indices de détection n'apporte pas de bénéfice pré-enregistré, pour le bruit de processus très élevé retenu sur la validation ; sur KITTI, le signe négatif repose sur une seule séquence de deux trajectoires (§6.3) ; l'effectif réduit (cinq unités par domaine), un bruit de processus Q élevé (optimum de validation au bord de la grille sur KITTI) et un biais de convention des boîtes KITTI limitent la portée de ce résultat. Aucune conclusion ne concerne l'usage embarqué.
+**Contexte.** Dans un suivi de piétons fondé sur un filtre de Kalman, la covariance de mesure R est le plus souvent un réglage global. Faire dépendre R de la qualité de chaque détection est une idée ancienne ; sa valeur pratique dans un suivi image 2D n'a toutefois pas, à notre connaissance, été établie par une évaluation contrôlée et pré-enregistrée. **Question.** Un petit réseau (MLP à deux couches de 32 unités) qui prédit deux variances de mesure à partir d'indices causaux de la détection (score, taille et position relatives de la boîte, netteté, luminosité) améliore-t-il l'erreur de position et la calibration par rapport à un R fixe ou à un R fonction du score ? **Méthode.** Trois filtres de Kalman à vitesse constante partagent détections, modèle de mouvement, Q et P₀ ; seul R diffère. L'évaluation, en association verrouillée par oracle, porte sur des scènes simulées (hypothèse H2) et sur cinq séquences de test de KITTI Tracking (hypothèse H1). Protocoles, seuils et réglages ont été figés avant la lecture du test ; les métriques primaires de test n'ont été lues qu'une fois par domaine, les analyses supplémentaires sur le test étant signalées comme exploratoires. **Résultats.** En simulation hétéroscédastique, l'erreur moyenne est de {{s_err_fixed}} px (R fixe), {{s_err_confidence}} px (R confiance) et {{s_err_learned}} px (R appris) ; le gain de l'appris sur la meilleure baseline est de {{h2_gain}} % pour un seuil de 5 %. Sur KITTI (sous-ensemble dégradé, {{h1_n_deg_traj}} trajectoires), l'erreur est de {{k_err_fixed}}, {{k_err_confidence}} et {{k_err_learned}} px : l'appris est moins bon ({{h1_gain}} %). H2 et H1 ne sont pas soutenues. Des extensions exécutées ensuite le confirment : avec 60 graines de simulation supplémentaires, l'appris est équivalent à ±5 % aux deux baselines (TOST), et KITTI à biais corrigé reste non concluant avec cinq séquences. **Conclusion.** Dans ce cadre, prédire R à partir d'indices de détection n'apporte pas de bénéfice pré-enregistré, pour le bruit de processus très élevé retenu sur la validation ; sur KITTI, le signe négatif repose sur une seule séquence de deux trajectoires (§6.3) ; l'effectif réduit (cinq unités par domaine), un bruit de processus Q élevé (optimum de validation au bord de la grille sur KITTI) et un biais de convention des boîtes KITTI limitent la portée de ce résultat. Aucune conclusion ne concerne l'usage embarqué.
 
 # Abstract
 
@@ -159,13 +159,31 @@ En simulation, l'appris fait mieux que R fixe sur les cinq scènes (p bilatéral
 
 **Dépendance à une séquence et ablations KITTI (exploratoire, post hoc).** La séquence 0010 ne compte que 13 images dégradées (deux trajectoires) mais pèse un cinquième de la moyenne non pondérée, et l'appris y est mauvais. Sans elle, la différence appris − fixe devient {{kx_loo_fixed}} px et appris − confiance {{kx_loo_conf}} px sur le sous-ensemble dégradé (négatif : l'appris est meilleur), alors que retirer toute autre séquence dégrade l'appris de 1,5 à 2,1 px. Le signe du résultat KITTI dépend donc d'une seule séquence et ne doit pas être lu comme une preuve que l'appris est moins bon. Les ablations KITTI (sous-ensemble dégradé) donnent {{kx_abl_const_deg}} px pour la variance apprise constante, {{kx_abl_noimage_deg}} px sans indices image et {{kx_abl_noscore_deg}} px sans score, contre {{k_err_learned}} px pour le modèle complet : la variance constante est meilleure que toutes les baselines ({{k_err_fixed}} et {{k_err_confidence}} px), c'est-à-dire que les indices n'aident pas sur KITTI.
 
+## 6.4 Extensions pré-spécifiées (E1–E3, exécutées après la revue interne)
+
+Pour répondre aux limites soulevées par la revue interne, trois extensions ont été spécifiées dans `docs/protocole-extensions.md` et commitées *avant* exécution (commits `22927e0` et `eebf416`). Elles ne remplacent pas les décisions scellées sur H1 et H2.
+
+**E1 — plus de graines en simulation.** Avec les modèles et réglages scellés, 60 graines nouvelles (3001–3060, disjointes de l'entraînement, de la validation et du test) du scénario hétéroscédastique ({{e1_frames}} images éligibles par méthode) donnent des erreurs moyennes de {{e1_err3_fixed}}, {{e1_err3_confidence}} et {{e1_err3_learned}} px (fixe, confiance, appris). Les différences appariées (baseline − appris ; positif : l'appris est meilleur) valent {{e1_diff_fixed}} px face à R fixe (IC bootstrap à 95 % {{e1_ci_fixed}}) et {{e1_diff_confidence}} px face à R confiance (IC {{e1_ci_confidence}}). Le gain face à la meilleure baseline est de {{e1_gain}} % et la variation de l'écart de couverture de {{e1_gapimpr}} pp : **H2 n'est pas soutenue avec {{e1_n}} unités non plus**. Sur le sous-ensemble dégradé (exploratoire), l'appris est meilleur que R fixe de {{e1d_diff_fixed}} px (IC {{e1d_ci_fixed}}) et proche de la règle « confiance » ({{e1d_diff_confidence}} px, IC {{e1d_ci_confidence}}) ; les écarts de couverture dégradés sont de {{e1d_gap_fixed}} / {{e1d_gap_confidence}} / {{e1d_gap_learned}} pp.
+
+**E2 — tests d'équivalence (TOST).** La marge a été fixée à ±5 % de l'erreur moyenne de la baseline comparée (±2 pp pour l'écart de couverture), α = 0,05 (Tableau 5). Avec 60 graines, l'appris est *équivalent* à ±5 % aux deux baselines sur l'erreur toutes images (IC à 90 % face à R fixe {{e1_tost_ci_fixed}} px, marge {{e1_tost_m_fixed}} px ; face à R confiance {{e1_tost_ci_confidence}} px, marge {{e1_tost_m_confidence}} px). Les données excluent donc un gain de 5 % ou plus : c'est l'affirmation positive d'un petit effet, non une simple absence de significativité. Sur le sous-ensemble dégradé, l'appris est meilleur que R fixe au-delà de la marge et équivalent à la règle « confiance ». Avec cinq unités (simulation scellée et KITTI), la plupart des verdicts sont non concluants, comme attendu vu la faible puissance.
+
+{{tab_tost}}
+
+: Tableau 5. Tests d'équivalence (TOST, α = 0,05) sur les différences appariées d'erreur (baseline − appris, px) ; équivalence si l'IC à 90 % est inclus dans ± marge (± 5 % de l'erreur moyenne de la baseline). Les résultats à n = 5 sont pour la plupart non concluants.
+
+![](../../figures/png/fig_equivalence_e1_fr.png){width=100%}
+
+*Figure 6. E1 : différences appariées d'erreur par graine (baseline − appris, 60 graines). Bande verte : marge d'équivalence ±5 % de l'erreur moyenne de la baseline ; rouge : moyenne et IC à 90 %. Les deux intervalles sont dans la bande.*
+
+**E3 — correction du biais avant le test.** Le résidu moyen d'entraînement (détection − vérité terrain), ({{e3_bu}} ; {{e3_bv}}) px sur {{e3_nres}} appariements, a été estimé sur l'entraînement seul puis retranché à chaque boîte détectée pour toutes les méthodes ; réglages et MLP ont été refaits sur l'entraînement et la validation corrigés (Q = {{e3_q}}, σ fixe = {{e3_sigma_fixed}} px, (σ₀ ; g) = {{e3_conf}}, seuil de dégradation {{e3_thr}}). Le test KITTI ayant déjà été lu une fois, il s'agit d'une seconde passe exploratoire. Sur le sous-ensemble dégradé ({{e3_ndeg}} trajectoires), les erreurs sont de {{e3d_err_fixed}} / {{e3d_err_confidence}} / {{e3d_err_learned}} px, et de {{e3_err_fixed}} / {{e3_err_confidence}} / {{e3_err_learned}} px sur toutes les images. L'appris reste derrière la meilleure baseline (gain {{e3d_gain}} %, variation de l'écart de couverture {{e3d_gapimpr}} pp), et toutes les comparaisons sont non concluantes (Tableau 5 ; IC bootstrap face à R fixe {{e3d_ci_fixed}} px). Sans la séquence 0010, les différences appris − fixe et appris − confiance valent {{e3_loo_fixed}} et {{e3_loo_conf}} px. La correction n'a pas réduit les erreurs moyennes par séquence des baselines par rapport à l'exécution non corrigée ({{k_err_fixed}} / {{k_err_confidence}} px pour fixe et confiance sur le sous-ensemble dégradé) : le biais n'explique donc pas à lui seul le résultat KITTI ; avec cinq séquences, la question reste ouverte.
+
 # 7. Analyse des résultats
 
 Trois constats se dégagent. (1) Le réseau n'apporte pas de gain pré-enregistré en simulation, alors que le banc est construit pour que les indices soient informatifs ; une explication possible, non testée, est que la règle fondée sur le score capte déjà l'essentiel de l'information utilisable. (2) Sur KITTI, l'appris est moins bon que les deux baselines en erreur moyenne par séquence, sans que les intervalles, très larges, excluent l'égalité. (3) Les écarts de couverture restent élevés pour toutes les méthodes sur KITTI ; la comparaison des méthodes pourrait être dominée par la structure du biais de détection plutôt que par la variance prédite (interprétation non testée, voir §8).
 
 # 8. Discussion scientifique
 
-**Pourquoi ce résultat ?** Nous ne pouvons pas le déterminer ; nous formulons des hypothèses *non testées* sur le test et signalons ce que les analyses exploratoires suggèrent. (a) Un Q élevé (3 000 en simulation ; 30 000 sur KITTI, au bord de la grille) rend le filtre proche de la mesure brute et réduit l'influence de R ; la sensibilité à Q sur la validation montre pourtant un avantage en erreur de l'appris à la plupart des valeurs de Q, qui ne se transfère pas au test : la validation (3 séquences) est trop petite pour départager une vraie amélioration d'un ajustement à ces séquences, d'autant que l'arrêt anticipé y utilise les mêmes données. (b) Un biais constant de convention des boîtes (≈ {{res_mean_u}} px en $u$) n'est pas corrigeable par R. (c) Avec cinq unités, la puissance est faible : l'absence de significativité ne prouve pas l'absence d'effet.
+**Pourquoi ce résultat ?** Nous ne pouvons pas le déterminer ; nous formulons des hypothèses *non testées* sur le test et signalons ce que les analyses exploratoires suggèrent. (a) Un Q élevé (3 000 en simulation ; 30 000 sur KITTI, au bord de la grille) rend le filtre proche de la mesure brute et réduit l'influence de R ; la sensibilité à Q sur la validation montre pourtant un avantage en erreur de l'appris à la plupart des valeurs de Q, qui ne se transfère pas au test : la validation (3 séquences) est trop petite pour départager une vraie amélioration d'un ajustement à ces séquences, d'autant que l'arrêt anticipé y utilise les mêmes données. (b) Un biais constant de convention des boîtes (≈ {{res_mean_u}} px en $u$) n'est pas corrigeable par R. (c) Avec cinq unités, la puissance est faible : l'absence de significativité ne prouve pas l'absence d'effet ; avec 60 graines de simulation (E1, E2), l'équivalence à ±5 % est établie, mais pas sur KITTI.
 
 **Lecture prudente.** Le résultat est « non soutenue avec incertitude », non « effet nul ». Les gains observés en simulation face à R fixe ({{h2_diff_fixed}} px, cinq scènes sur cinq) suggèrent qu'une dépendance de R aux indices aide par rapport à une constante, mais pas par rapport à une règle simple.
 
@@ -175,7 +193,7 @@ Nos résultats ne contredisent pas les travaux qui apprennent des composantes du
 
 # 10. Limites de l'étude
 
-Cinq unités par domaine (la simulation pourrait en comporter davantage ; cinq ont été fixées au protocole) ; Q choisi sur la NLL de position alors que le critère de résultat est l'erreur, et, en simulation, l'erreur de validation seule aurait favorisé Q = 300 plutôt que 3 000 ; grille de Q étendue deux fois en simulation mais pas sur KITTI, où l'optimum est au bord, de sorte que le filtre reproduit presque les détections brutes et que l'effet de R est atténué par construction ; modèle à vitesse constante dans le plan image ignorant le mouvement propre, qui explique plausiblement ce Q élevé ; bootstrap percentile sur cinq valeurs, dont l'intervalle est borné par l'étendue des données (d'où le test de permutation exact) ; sous-ensemble « dégradé » de H1 qui contient toutes les trajectoires de test ; trois séquences de validation ; un seul détecteur ; association verrouillée par oracle ; vitesse vérité par différence finie (non rapportée) ; HOTA non implémenté ; seuil de dégradation KITTI si élevé que toutes les trajectoires de test sont « dégradées » ; Q au bord de la grille sur KITTI ; biais de convention des boîtes ; un seul générateur de simulation dont les indices sont informatifs par construction ; checkpoints GPU non reproductibles bit à bit.
+Cinq unités par domaine dans le protocole scellé (E1 a utilisé 60 graines de simulation, mais KITTI reste à cinq séquences) ; Q choisi sur la NLL de position alors que le critère de résultat est l'erreur, et, en simulation, l'erreur de validation seule aurait favorisé Q = 300 plutôt que 3 000 ; grille de Q étendue deux fois en simulation mais pas sur KITTI, où l'optimum est au bord, de sorte que le filtre reproduit presque les détections brutes et que l'effet de R est atténué par construction ; modèle à vitesse constante dans le plan image ignorant le mouvement propre, qui explique plausiblement ce Q élevé ; bootstrap percentile sur cinq valeurs, dont l'intervalle est borné par l'étendue des données (d'où le test de permutation exact) ; sous-ensemble « dégradé » de H1 qui contient toutes les trajectoires de test ; trois séquences de validation ; un seul détecteur ; association verrouillée par oracle ; vitesse vérité par différence finie (non rapportée) ; HOTA non implémenté ; seuil de dégradation KITTI si élevé que toutes les trajectoires de test sont « dégradées » ; Q au bord de la grille sur KITTI ; biais de convention des boîtes (une correction avant test, E3, n'a pas changé le verdict, avec cinq séquences) ; un seul générateur de simulation dont les indices sont informatifs par construction ; checkpoints GPU non reproductibles bit à bit.
 
 # 11. Menaces à la validité
 
@@ -191,11 +209,11 @@ Dans ce banc d'essai contrôlé, un R prédit par réseau à partir d'indices de
 
 # 14. Disponibilité du code et des données
 
-Code, configurations, journal de recherche et scripts de génération : dépôt du projet (`adas-incertitude-suivi`). Protocole simulation scellé au commit `04886c9158a376fdb80a9d24634ab98fdde19e69` ; protocole KITTI scellé au commit `d3bfd3a`. Exports : `paper/tables/` (SHA-256 du CSV brut de simulation `d1225d95…0ddf`, de KITTI `09062235…e303`). Points de contrôle (≈ 10 ko) et empreintes : `publication/supplementary-materials/`. Les données KITTI ne sont pas redistribuées (CC BY-NC-SA 3.0) et doivent être téléchargées séparément. Les figures et tableaux sont régénérés par `publication/scripts/`.
+Code, configurations, journal de recherche et scripts de génération : dépôt du projet (`adas-incertitude-suivi`). Protocole simulation scellé au commit `04886c9158a376fdb80a9d24634ab98fdde19e69` ; protocole KITTI scellé au commit `d3bfd3a`. Exports : `paper/tables/` (SHA-256 du CSV brut de simulation `d1225d95…0ddf`, de KITTI `09062235…e303`). Protocole des extensions (`docs/protocole-extensions.md`, commit `22927e0`) et exports bruts `publication/tables/e1_*`, `e3_*`. Points de contrôle (≈ 10 ko) et empreintes : `publication/supplementary-materials/`. Les données KITTI ne sont pas redistribuées (CC BY-NC-SA 3.0) et doivent être téléchargées séparément. Les figures et tableaux sont régénérés par `publication/scripts/`.
 
 # 15. Financement et conflits d'intérêts
 
-**Financement et conflits d'intérêts** : information non fournie, à compléter par l'auteur.
+**Financement et conflits d'intérêts** : aucun financement ; aucun conflit d'intérêts.
 
 **Contribution de l'auteur** (CRediT) : Blek Gedeon — conception, supervision, validation, rédaction (révision), responsabilité de l'ensemble du contenu.
 
@@ -211,3 +229,37 @@ Code, configurations, journal de recherche et scripts de génération : dépôt 
 {{tab_sim_scen}}
 
 : Tableau A1. Simulation, test : erreur moyenne par scénario et méthode (toutes images, 5 scènes par scénario).
+
+# Annexe B. Hyperparamètres et réglages {-}
+
+{{tab_hyper}}
+
+: Tableau B1. Réglages retenus du suivi (choisis sur la validation par NLL de position ; test non utilisé).
+
+{{tab_grids}}
+
+: Tableau B2. Grilles de recherche, entraînement, graines et réglages statistiques. La grille de Q atteint son bord supérieur (30 000) sur KITTI ; en simulation elle avait été étendue deux fois avant le scellement.
+
+# Annexe C. Pseudo-code {-}
+
+```text
+Algorithm 1 — Kalman step with measurement covariance R_t (px, px/s)
+input : state (x, P) at t-1 ; dt ; detection z_t (or none) ; R provider
+x- <- F(dt) x ;  P- <- F P F^T + Q(dt, q)                     # constant-velocity prediction
+if no detection : (x, P) <- (x-, P-) ; return                  # prediction only, flagged
+R_t <- provider(features of z_t)                               # fixed | confidence | learned MLP
+S <- H P- H^T + R_t ; check S symmetric positive definite      # no silent repair
+K <- solve(S, H P-)^T via Cholesky                             # no explicit inverse
+x <- x- + K (z_t - H x-)
+P <- (I - K H) P- (I - K H)^T + K R_t K^T                      # Joseph form, symmetrise, SPD check
+
+Algorithm 2 — Protocol (one domain)
+1  split data into train / validation / test (test sealed)
+2  tune Q, P0, sigma (fixed R), (sigma0, g) (confidence R) on validation by position NLL, locked association
+3  train MLP on train residuals (NLL averaged per sequence), early stopping on validation, 5 seeds
+4  write thresholds and hashes (config, checkpoints, split, detections); commit            <- seal
+5  evaluate the 3 methods on test with identical detections, Q, P0; locked association (oracle, diagnostic)
+6  per unit (scene/sequence): mean error, coverage 50/80/95 %, NLL, miss rate; learned = mean over 5 seeds
+7  decision: gain >= 5 % vs best baseline, gap improvement >= 2 pp, paired bootstrap CIs exclude 0, miss <= +2 pp
+8  labelled extras: exact permutation, TOST equivalence, leave-one-sequence-out
+```

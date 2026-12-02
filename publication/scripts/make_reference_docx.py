@@ -84,6 +84,16 @@ def main() -> None:
            '<w:tblStylePr w:type="firstRow"><w:rPr><w:b/></w:rPr><w:tcPr><w:tcBorders>'
            '<w:bottom w:val="single" w:sz="6" w:space="0" w:color="000000"/></w:tcBorders></w:tcPr></w:tblStylePr></w:style>')
     s = re.sub(r'<w:style [^>]*w:styleId="Table".*?</w:style>', lambda _m: tbl, s, count=1, flags=re.DOTALL)
+    # blocs de code : police à chasse fixe, alignement à gauche, sans justification
+    mono = "Consolas"
+    code = ('<w:style w:type="paragraph" w:customStyle="1" w:styleId="SourceCode"><w:name w:val="Source Code"/>'
+            '<w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:keepLines/><w:spacing w:before="60" w:after="60" w:line="240" '
+            'w:lineRule="auto"/><w:jc w:val="left"/></w:pPr><w:rPr>'
+            f'<w:rFonts w:ascii="{mono}" w:hAnsi="{mono}" w:cs="{mono}"/><w:sz w:val="16"/><w:szCs w:val="16"/></w:rPr></w:style>')
+    s = re.sub(r'<w:style [^>]*w:styleId="SourceCode".*?</w:style>', "", s, flags=re.DOTALL)
+    s = s.replace("</w:styles>", code + "</w:styles>")
+    s = re.sub(r'(<w:style [^>]*w:styleId="VerbatimChar".*?<w:rPr>).*?(</w:rPr>)',
+               rf'\1<w:rFonts w:ascii="{mono}" w:hAnsi="{mono}" w:cs="{mono}"/><w:sz w:val="17"/>\2', s, flags=re.DOTALL)
     files["word/styles.xml"] = s.encode("utf-8")
     # page A4, marges 2,5 cm, pied de page avec numéro
     d = files["word/document.xml"].decode("utf-8")

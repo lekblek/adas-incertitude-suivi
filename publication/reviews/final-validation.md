@@ -3,8 +3,8 @@
 ## Livrables vérifiés
 | Fichier | Pages | Contrôles |
 |---|---|---|
-| `manuscript/fr/article-scientifique.docx` / `.pdf` | 12 | A4, 33 équations OMML natives, 60 hyperliens/DOI actifs (60 annotations dans le PDF), polices incorporées (toutes), texte sélectionnable, 12 pages inspectées en image |
-| `manuscript/en/scientific-paper.docx` / `.pdf` | 12 | idem |
+| `manuscript/fr/article-scientifique.docx` / `.pdf` | 15 | A4, 33 équations OMML natives, 60 hyperliens/DOI actifs (60 annotations dans le PDF), polices incorporées (toutes), texte sélectionnable, pages inspectées en image |
+| `manuscript/en/scientific-paper.docx` / `.pdf` | 14 | idem |
 
 Le PDF est exporté depuis le DOCX final par Microsoft Word. Le DOCX contient le même texte (même source Markdown rendue deux fois) ; les résumés FR/EN sont identiques dans les deux documents. Aucun marqueur `{{...}}` résiduel. Tous les nombres proviennent des exports (`scripts/pubdata.py`, `build_values.py`).
 
@@ -12,7 +12,7 @@ Le PDF est exporté depuis le DOCX final par Microsoft Word. Le DOCX contient le
 Réécriture complète (29 sections + annexe), figures régénérées (SVG + PNG, 5 × 2 langues) avec IC bootstrap et appariements, tableaux issus des exports, 27 références vérifiées Crossref/arXiv (aucune inventée), pipeline de génération scriptée, revue interne simulée et corrections (`peer-review.md`, `corrections.md`).
 
 ## Expériences complémentaires (exploratoires, étiquetées comme telles)
-Sensibilité à Q (validation seule), tests de permutation exacts, biais des résidus d'entraînement, leave-one-sequence-out, ablations KITTI. Aucun réentraînement, aucun réglage sur le test.
+Sensibilité à Q (validation seule), tests de permutation exacts, biais des résidus d'entraînement, leave-one-sequence-out, ablations KITTI ; puis, protocole figé avant exécution (`docs/protocole-extensions.md`) : E1 (60 graines de simulation), E2 (TOST d'équivalence), E3 (correction du biais KITTI estimée sur le train, seconde passe exploratoire du test), E4 (annexes hyperparamètres et pseudo-code). Aucun réglage sur le test.
 
 ## Compétences (skills)
 Trois skills locaux documentés créés (`sci-bibliography-verify`, `sci-paper-bilingual`, `sci-docx-pdf-build`, dans `~/.claude/skills/`). Aucun skill tiers installé sans provenance vérifiable. Installation de plugins de la bibliothèque : non confirmée.
@@ -20,7 +20,7 @@ Trois skills locaux documentés créés (`sci-bibliography-verify`, `sci-paper-b
 ## Limites restantes / interventions humaines nécessaires
 - Affiliation, ORCID, financement, conflits d'intérêts : à fournir (auteur : Blek Gedeon ; l'outil d'IA est déclaré comme assistance, non comme auteur).
 - Revue interne simulée ≠ évaluation par les pairs. Aucune revue externe.
-- Items proposés par les relecteurs non faits : plus de graines en simulation, équivalence (TOST), correction de biais pré-test, validation croisée par séquence, réconciliation de la config « confiance » (σ0=4, g=1 vs re-calibration), simulation H3 dans le texte, annexes d'hyperparamètres, pseudo-code, tableau comparatif, FPN/ResNet, espaces insécables à vérifier dans le DOCX, venues des références publiées ultérieurement à confirmer par DOI.
+- Faits depuis : plus de graines (60), TOST, correction du biais, annexes hyperparamètres et pseudo-code. Restent non faits : validation croisée par séquence, Q = 300 (optimum d'erreur de validation) avec baselines re-réglées sur l'erreur, plus de séquences KITTI, réconciliation de la config « confiance » (σ0=4, g=1 vs re-calibration), simulation H3 dans le texte, tableau comparatif, FPN/ResNet, espaces insécables à vérifier dans le DOCX, venues des références publiées ultérieurement à confirmer par DOI.
 - Docker non construit ; HOTA non implémenté ; points de contrôle GPU non reproductibles bit à bit.
 - Lint : 5 avertissements mineurs restants dans `publication/scripts` (hors backend) ; backend : 58 tests passent.
 

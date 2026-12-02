@@ -24,12 +24,25 @@ from adas_uncertainty.data.kitti import load_sequence
 from adas_uncertainty.detector.cache import load_cache
 from adas_uncertainty.evaluation.basic import evaluate_locked
 from adas_uncertainty.evaluation.matching import RealOutput, build_real_output
-from adas_uncertainty.evaluation.protocol_eval import SUBSETS, ProtocolError, _git_clean, _verify, build_methods
+from adas_uncertainty.evaluation.protocol_eval import (
+    SUBSETS,
+    ProtocolError,
+    _git_clean,
+    _verify,
+    build_methods,
+)
 from adas_uncertainty.evaluation.tracking import online_metrics
 from adas_uncertainty.experiments import git_sha, tracker_params
 from adas_uncertainty.learning.dataset import from_real
 from adas_uncertainty.learning.train import TrainConfig, train_model
-from adas_uncertainty.pipeline_kitti import DET_ROOT, KITTI_ROOT, SEEDS, SPLIT_FILE, _split, degraded_threshold
+from adas_uncertainty.pipeline_kitti import (
+    DET_ROOT,
+    KITTI_ROOT,
+    SEEDS,
+    SPLIT_FILE,
+    _split,
+    degraded_threshold,
+)
 from adas_uncertainty.pipeline_sim import tune
 from adas_uncertainty.sim.models import Scene
 from adas_uncertainty.tracking.engine import run_tracker
@@ -65,7 +78,7 @@ def estimate_bias_train() -> tuple[float, float, int]:
         o = build_real_output(scene, load_sequence(KITTI_ROOT, sid))
         res.append(from_real(o, TrainConfig().features).E)
     e = np.concatenate(res)
-    return float(e[:, 0].mean()), float(e[:, 1].mean()), int(len(e))
+    return float(e[:, 0].mean()), float(e[:, 1].mean()), len(e)
 
 
 def train_bc() -> dict[str, Any]:

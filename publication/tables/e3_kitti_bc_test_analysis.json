@@ -1,0 +1,572 @@
+{
+  "all": {
+    "decision": {
+      "baselines": [
+        "fixed",
+        "confidence"
+      ],
+      "ci_ok": false,
+      "decision": "non_soutenue",
+      "details": {
+        "confidence": {
+          "err_ci": [
+            -6.162631459393104,
+            0.15087705797674555
+          ],
+          "err_diff_px": -2.194484152088054,
+          "gap_ci": [
+            -1.6759740259740254,
+            12.628191208918347
+          ],
+          "gap_diff_pp": 4.698505538984913
+        },
+        "fixed": {
+          "err_ci": [
+            -1.8008982283090553,
+            1.4665267927500167
+          ],
+          "err_diff_px": -0.25569640184622083,
+          "gap_ci": [
+            -11.874092292691579,
+            1.7292485977511625
+          ],
+          "gap_diff_pp": -5.072421847470208
+        }
+      },
+      "effect_ok": false,
+      "gain_vs_best": -0.2170015448430718,
+      "gap_improvement_pp_vs_best": -5.072421847470208,
+      "learned": "learned",
+      "miss_excess_pp": {
+        "confidence": 0.0,
+        "fixed": 0.0
+      },
+      "miss_ok": true,
+      "n_units": 5
+    },
+    "equivalence": {
+      "confidence": {
+        "coverage_gap": {
+          "ci90": [
+            -3.9701269896969666,
+            13.367138067666792
+          ],
+          "margin": 2.0,
+          "mean_diff": 4.698505538984913,
+          "n": 5,
+          "p_tost": 0.7283902720448453,
+          "sd": 9.092422462262514,
+          "verdict": "non_concluant"
+        },
+        "error": {
+          "ci90": [
+            -6.339315067299426,
+            1.9503467631233184
+          ],
+          "margin": 0.505637910014657,
+          "mean_diff": -2.194484152088054,
+          "n": 5,
+          "p_tost": 0.7829715503664181,
+          "sd": 4.347462369763002,
+          "verdict": "non_concluant"
+        }
+      },
+      "fixed": {
+        "coverage_gap": {
+          "ci90": [
+            -13.526843798761028,
+            3.3820001038206122
+          ],
+          "margin": 2.0,
+          "mean_diff": -5.072421847470208,
+          "n": 5,
+          "p_tost": 0.7591277436752116,
+          "sd": 8.867739611872862,
+          "verdict": "non_concluant"
+        },
+        "error": {
+          "ci90": [
+            -2.2986125653972067,
+            1.7872197617047652
+          ],
+          "margin": 0.6025772975267486,
+          "mean_diff": -0.25569640184622083,
+          "n": 5,
+          "p_tost": 0.3678394842432946,
+          "sd": 2.1427897367353967,
+          "verdict": "non_concluant"
+        }
+      }
+    },
+    "means": [
+      {
+        "cov95": 0.6205357142857143,
+        "coverage_gap_pp": 32.94642857142856,
+        "mean_l2_px": 23.45931857666224,
+        "method": "fixed",
+        "miss_rate": 0.23333333333333334,
+        "n_eligible_frames_total": 30.0,
+        "n_scenes": 1,
+        "scenario": "0010",
+        "std_across_scenes_px": NaN,
+        "subset": "all"
+      },
+      {
+        "cov95": 0.5892857142857143,
+        "coverage_gap_pp": 36.07142857142856,
+        "mean_l2_px": 16.435977714458843,
+        "method": "confidence",
+        "miss_rate": 0.23333333333333334,
+        "n_eligible_frames_total": 30.0,
+        "n_scenes": 1,
+        "scenario": "0010",
+        "std_across_scenes_px": NaN,
+        "subset": "all"
+      },
+      {
+        "cov95": 0.56875,
+        "coverage_gap_pp": 38.124999999999986,
+        "mean_l2_px": 26.303496871949573,
+        "method": "learned",
+        "miss_rate": 0.23333333333333334,
+        "n_eligible_frames_total": 30.0,
+        "n_scenes": 1,
+        "scenario": "0010",
+        "std_across_scenes_px": NaN,
+        "subset": "all"
+      },
+      {
+        "cov95": 1.0,
+        "coverage_gap_pp": 5.000000000000004,
+        "mean_l2_px": 5.344681832942363,
+        "method": "fixed",
+        "miss_rate": 0.203125,
+        "n_eligible_frames_total": 64.0,
+        "n_scenes": 1,
+        "scenario": "0012",
+        "std_across_scenes_px": NaN,
+        "subset": "all"
+      },
+      {
+        "cov95": 1.0,
+        "coverage_gap_pp": 5.000000000000004,
+        "mean_l2_px": 5.205171516200424,
+        "method": "confidence",
+        "miss_rate": 0.203125,
+        "n_eligible_frames_total": 64.0,
+        "n_scenes": 1,
+        "scenario": "0012",
+        "std_across_scenes_px": NaN,
+        "subset": "all"
+      },
+      {
+        "cov95": 1.0,
+        "coverage_gap_pp": 5.000000000000004,
+        "mean_l2_px": 5.1856243751642115,
+        "method": "learned",
+        "miss_rate": 0.203125,
+        "n_eligible_frames_total": 64.0,
+        "n_scenes": 1,
+        "scenario": "0012",
+        "std_across_scenes_px": NaN,
+        "subset": "all"
+      },
+      {
+        "cov95": 0.7609090909090909,
+        "coverage_gap_pp": 18.90909090909091,
+        "mean_l2_px": 15.215096708774258,
+        "method": "fixed",
+        "miss_rate": 0.22950819672131148,
+        "n_eligible_frames_total": 122.0,
+        "n_scenes": 1,
+        "scenario": "0014",
+        "std_across_scenes_px": NaN,
+        "subset": "all"
+      },
+      {
+        "cov95": 0.6554545454545455,
+        "coverage_gap_pp": 29.454545454545446,
+        "mean_l2_px": 12.53336713495443,
+        "method": "confidence",
+        "miss_rate": 0.22950819672131148,
+        "n_eligible_frames_total": 122.0,
+        "n_scenes": 1,
+        "scenario": "0014",
+        "std_across_scenes_px": NaN,
+        "subset": "all"
+      },
+      {
+        "cov95": 0.634090909090909,
+        "coverage_gap_pp": 31.590909090909086,
+        "mean_l2_px": 12.252099141038254,
+        "method": "learned",
+        "miss_rate": 0.22950819672131145,
+        "n_eligible_frames_total": 122.0,
+        "n_scenes": 1,
+        "scenario": "0014",
+        "std_across_scenes_px": NaN,
+        "subset": "all"
+      },
+      {
+        "cov95": 0.9396944995072133,
+        "coverage_gap_pp": 1.0305500492786668,
+        "mean_l2_px": 8.167835448118796,
+        "method": "fixed",
+        "miss_rate": 0.07342657342657342,
+        "n_eligible_frames_total": 2002.0,
+        "n_scenes": 1,
+        "scenario": "0016",
+        "std_across_scenes_px": NaN,
+        "subset": "all"
+      },
+      {
+        "cov95": 0.7067028881578451,
+        "coverage_gap_pp": 24.329711184215487,
+        "mean_l2_px": 8.489964656468018,
+        "method": "confidence",
+        "miss_rate": 0.07342657342657342,
+        "n_eligible_frames_total": 2002.0,
+        "n_scenes": 1,
+        "scenario": "0016",
+        "std_across_scenes_px": NaN,
+        "subset": "all"
+      },
+      {
+        "cov95": 0.7955532311509625,
+        "coverage_gap_pp": 15.444676884903728,
+        "mean_l2_px": 8.403813575960436,
+        "method": "learned",
+        "miss_rate": 0.07342657342657342,
+        "n_eligible_frames_total": 2002.0,
+        "n_scenes": 1,
+        "scenario": "0016",
+        "std_across_scenes_px": NaN,
+        "subset": "all"
+      },
+      {
+        "cov95": 0.877555369794224,
+        "coverage_gap_pp": 7.244463020577596,
+        "mean_l2_px": 8.070797186177193,
+        "method": "fixed",
+        "miss_rate": 0.011508951406649617,
+        "n_eligible_frames_total": 782.0,
+        "n_scenes": 1,
+        "scenario": "0017",
+        "std_across_scenes_px": NaN,
+        "subset": "all"
+      },
+      {
+        "cov95": 0.7587051572753815,
+        "coverage_gap_pp": 19.12948427246185,
+        "mean_l2_px": 7.89930997938397,
+        "method": "confidence",
+        "miss_rate": 0.011508951406649617,
+        "n_eligible_frames_total": 782.0,
+        "n_scenes": 1,
+        "scenario": "0017",
+        "std_across_scenes_px": NaN,
+        "subset": "all"
+      },
+      {
+        "cov95": 0.9466794418808602,
+        "coverage_gap_pp": 0.33205581191397826,
+        "mean_l2_px": 9.39117779779348,
+        "method": "learned",
+        "miss_rate": 0.011508951406649617,
+        "n_eligible_frames_total": 782.0,
+        "n_scenes": 1,
+        "scenario": "0017",
+        "std_across_scenes_px": NaN,
+        "subset": "all"
+      }
+    ],
+    "n_units": 5
+  },
+  "degraded": {
+    "decision": {
+      "baselines": [
+        "fixed",
+        "confidence"
+      ],
+      "ci_ok": false,
+      "decision": "non_soutenue",
+      "details": {
+        "confidence": {
+          "err_ci": [
+            -4.191694966657112,
+            -0.007778219312785417
+          ],
+          "err_diff_px": -1.473158694624709,
+          "gap_ci": [
+            -0.6666666666666672,
+            17.00531670482741
+          ],
+          "gap_diff_pp": 6.554523054033763
+        },
+        "fixed": {
+          "err_ci": [
+            -1.2314013770924308,
+            0.754057161109184
+          ],
+          "err_diff_px": -0.2017374395467714,
+          "gap_ci": [
+            -9.369629990159085,
+            5.6240208034917
+          ],
+          "gap_diff_pp": -1.593968614497713
+        }
+      },
+      "effect_ok": false,
+      "gain_vs_best": -0.21793475218109246,
+      "gap_improvement_pp_vs_best": -1.5939686144977117,
+      "learned": "learned",
+      "miss_excess_pp": {
+        "confidence": 0.0,
+        "fixed": 0.0
+      },
+      "miss_ok": true,
+      "n_units": 5
+    },
+    "equivalence": {
+      "confidence": {
+        "coverage_gap": {
+          "ci90": [
+            -4.519620861613089,
+            17.628666969680616
+          ],
+          "margin": 2.0,
+          "mean_diff": 6.554523054033763,
+          "n": 5,
+          "p_tost": 0.7849452090416544,
+          "sd": 11.615533886780854,
+          "verdict": "non_concluant"
+        },
+        "error": {
+          "ci90": [
+            -4.3308497616009705,
+            1.3845323723515524
+          ],
+          "margin": 0.3379815930872264,
+          "mean_diff": -1.473158694624709,
+          "n": 5,
+          "p_tost": 0.7776131391674979,
+          "sd": 2.997397151351254,
+          "verdict": "non_concluant"
+        }
+      },
+      "fixed": {
+        "coverage_gap": {
+          "ci90": [
+            -10.249453276976222,
+            7.0615160479807955
+          ],
+          "margin": 2.0,
+          "mean_diff": -1.593968614497713,
+          "n": 5,
+          "p_tost": 0.46257584355429826,
+          "sd": 9.07863182647275,
+          "verdict": "non_concluant"
+        },
+        "error": {
+          "ci90": [
+            -1.3572784367110082,
+            0.9538035576174654
+          ],
+          "margin": 0.4015526558411233,
+          "mean_diff": -0.2017374395467714,
+          "n": 5,
+          "p_tost": 0.36554003514371325,
+          "sd": 1.21203279570543,
+          "verdict": "non_concluant"
+        }
+      }
+    },
+    "means": [
+      {
+        "cov95": 0.75,
+        "coverage_gap_pp": 19.999999999999996,
+        "mean_l2_px": 13.366822745814268,
+        "method": "fixed",
+        "miss_rate": 0.0,
+        "n_eligible_frames_total": 12.0,
+        "n_scenes": 1,
+        "scenario": "0010",
+        "std_across_scenes_px": NaN,
+        "subset": "degraded"
+      },
+      {
+        "cov95": 0.75,
+        "coverage_gap_pp": 19.999999999999996,
+        "mean_l2_px": 8.532170530955135,
+        "method": "confidence",
+        "miss_rate": 0.0,
+        "n_eligible_frames_total": 12.0,
+        "n_scenes": 1,
+        "scenario": "0010",
+        "std_across_scenes_px": NaN,
+        "subset": "degraded"
+      },
+      {
+        "cov95": 0.7333333333333333,
+        "coverage_gap_pp": 21.666666666666664,
+        "mean_l2_px": 15.354083111421591,
+        "method": "learned",
+        "miss_rate": 0.0,
+        "n_eligible_frames_total": 12.0,
+        "n_scenes": 1,
+        "scenario": "0010",
+        "std_across_scenes_px": NaN,
+        "subset": "degraded"
+      },
+      {
+        "cov95": 1.0,
+        "coverage_gap_pp": 5.000000000000004,
+        "mean_l2_px": 3.6561205018737084,
+        "method": "fixed",
+        "miss_rate": 0.0,
+        "n_eligible_frames_total": 18.0,
+        "n_scenes": 1,
+        "scenario": "0012",
+        "std_across_scenes_px": NaN,
+        "subset": "degraded"
+      },
+      {
+        "cov95": 1.0,
+        "coverage_gap_pp": 5.000000000000004,
+        "mean_l2_px": 3.615782669869083,
+        "method": "confidence",
+        "miss_rate": 0.0,
+        "n_eligible_frames_total": 18.0,
+        "n_scenes": 1,
+        "scenario": "0012",
+        "std_across_scenes_px": NaN,
+        "subset": "degraded"
+      },
+      {
+        "cov95": 1.0,
+        "coverage_gap_pp": 5.000000000000004,
+        "mean_l2_px": 3.611521949756664,
+        "method": "learned",
+        "miss_rate": 0.0,
+        "n_eligible_frames_total": 18.0,
+        "n_scenes": 1,
+        "scenario": "0012",
+        "std_across_scenes_px": NaN,
+        "subset": "degraded"
+      },
+      {
+        "cov95": 0.925,
+        "coverage_gap_pp": 2.499999999999991,
+        "mean_l2_px": 7.7513075721753,
+        "method": "fixed",
+        "miss_rate": 0.16666666666666666,
+        "n_eligible_frames_total": 36.0,
+        "n_scenes": 1,
+        "scenario": "0014",
+        "std_across_scenes_px": NaN,
+        "subset": "degraded"
+      },
+      {
+        "cov95": 0.775,
+        "coverage_gap_pp": 17.499999999999993,
+        "mean_l2_px": 6.336883241262688,
+        "method": "confidence",
+        "miss_rate": 0.16666666666666666,
+        "n_eligible_frames_total": 36.0,
+        "n_scenes": 1,
+        "scenario": "0014",
+        "std_across_scenes_px": NaN,
+        "subset": "degraded"
+      },
+      {
+        "cov95": 0.775,
+        "coverage_gap_pp": 17.499999999999993,
+        "mean_l2_px": 6.333151977280551,
+        "method": "learned",
+        "miss_rate": 0.16666666666666666,
+        "n_eligible_frames_total": 36.0,
+        "n_scenes": 1,
+        "scenario": "0014",
+        "std_across_scenes_px": NaN,
+        "subset": "degraded"
+      },
+      {
+        "cov95": 0.9872251212445571,
+        "coverage_gap_pp": 3.7225121244557124,
+        "mean_l2_px": 6.944607655977976,
+        "method": "fixed",
+        "miss_rate": 0.05396290050590219,
+        "n_eligible_frames_total": 593.0,
+        "n_scenes": 1,
+        "scenario": "0016",
+        "std_across_scenes_px": NaN,
+        "subset": "degraded"
+      },
+      {
+        "cov95": 0.811170401148975,
+        "coverage_gap_pp": 13.882959885102498,
+        "mean_l2_px": 7.134089229606034,
+        "method": "confidence",
+        "miss_rate": 0.05396290050590219,
+        "n_eligible_frames_total": 593.0,
+        "n_scenes": 1,
+        "scenario": "0016",
+        "std_across_scenes_px": NaN,
+        "subset": "degraded"
+      },
+      {
+        "cov95": 0.8942933792474885,
+        "coverage_gap_pp": 5.5706620752511355,
+        "mean_l2_px": 7.188964294359074,
+        "method": "learned",
+        "miss_rate": 0.05396290050590219,
+        "n_eligible_frames_total": 593.0,
+        "n_scenes": 1,
+        "scenario": "0016",
+        "std_across_scenes_px": NaN,
+        "subset": "degraded"
+      },
+      {
+        "cov95": 0.8055555555555556,
+        "coverage_gap_pp": 14.444444444444438,
+        "mean_l2_px": 8.436407108271075,
+        "method": "fixed",
+        "miss_rate": 0.028901734104046242,
+        "n_eligible_frames_total": 173.0,
+        "n_scenes": 1,
+        "scenario": "0017",
+        "std_across_scenes_px": NaN,
+        "subset": "degraded"
+      },
+      {
+        "cov95": 0.6497354497354497,
+        "coverage_gap_pp": 30.026455026455025,
+        "mean_l2_px": 8.179233637029698,
+        "method": "confidence",
+        "miss_rate": 0.028901734104046242,
+        "n_eligible_frames_total": 173.0,
+        "n_scenes": 1,
+        "scenario": "0017",
+        "std_across_scenes_px": NaN,
+        "subset": "degraded"
+      },
+      {
+        "cov95": 0.9889947089947091,
+        "coverage_gap_pp": 3.899470899470907,
+        "mean_l2_px": 8.676231449028304,
+        "method": "learned",
+        "miss_rate": 0.02890173410404624,
+        "n_eligible_frames_total": 173.0,
+        "n_scenes": 1,
+        "scenario": "0017",
+        "std_across_scenes_px": NaN,
+        "subset": "degraded"
+      }
+    ],
+    "n_units": 5
+  },
+  "protocol_version": "v1-kitti-bc",
+  "raw_csv_sha256": "3b5cb5442cd610c8b0ec5bb148d6329828bc37e648e5085388d05ea6f271b39f",
+  "run_id": "0542210cf7bc6b97",
+  "split": "test"
+}

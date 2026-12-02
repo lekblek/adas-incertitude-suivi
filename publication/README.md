@@ -15,7 +15,7 @@ L'article d'origine `paper/article.md` est conservé tel quel.
 | `tables/` | Tableaux Markdown FR/EN, valeurs `{{clé}}` (JSON), sensibilité à Q, diagnostics |
 | `bibliography/` | `references.bib`, `references-verification.md` (27/27 vérifiées Crossref/arXiv) |
 | `supplementary-materials/checkpoints/` | 10 points de contrôle (≈10 Ko) + `SHA256SUMS.txt` |
-| `reproducibility/` | Scripts des analyses complémentaires (sensibilité à Q, diagnostics) |
+| `reproducibility/` | Scripts des analyses complémentaires (sensibilité à Q, diagnostics, KITTI, synthèse E1–E3) |
 | `reviews/` | Audit, revue interne, corrections, validation finale |
 
 ## Régénérer les documents (depuis la racine du dépôt)
@@ -42,6 +42,9 @@ Aucun skill externe n'a été installé sans provenance vérifiable. Trois skill
 | `sci-docx-pdf-build` | Pipeline pandoc → DOCX → PDF (Word) → PNG pour inspection |
 
 Des suggestions de plugins de la bibliothèque de l'application (intégrité de la recherche, bureau de recherche) ont été proposées ; leur installation n'est pas confirmée et le travail ne dépend pas d'eux.
+
+## Extensions E1–E4
+Protocole : `docs/protocole-extensions.md`. E1 : `python -m adas_uncertainty.cli evaluate --config configs/protocol/experiments_sim_ext_v1.yaml --split test --confirm-sealed --out-root results/runs_ext` ; E3 : `python -m adas_uncertainty.pipeline_ext {train|seal|eval-validation|eval-test}` ; synthèse : `reproducibility/ext_summary.py`. Exports : `tables/e1_*`, `tables/e3_*`.
 
 ## Statut
 
