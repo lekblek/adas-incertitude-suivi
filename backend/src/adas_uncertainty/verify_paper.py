@@ -49,7 +49,19 @@ def verify(paper_dir: Path = Path("paper")) -> list[tuple[str, bool, str]]:
     check("dIDF1 conf", fr(h3["confidence"]["mean_delta_idf1"], 3) in text, fr(h3["confidence"]["mean_delta_idf1"], 3))
     raw = hashlib.sha256((t / f"sim_test_raw_{RUN}.csv").read_bytes()).hexdigest()
     check("hash csv brut", raw == an["raw_csv_sha256"] and raw in text, raw[:12])
-    check("pas de résultat KITTI", "non évaluée" in text, "")
+    kr = "e7ff2fb0c26c32e2"
+    kan = json.loads((t / f"kitti_test_analysis_{kr}.json").read_text(encoding="utf-8"))
+    kd = kan["decisions"]["degraded"]
+    check("H1 verdict", kd["decision"] == "non_soutenue" and "H1 n'est pas soutenue" in text, kd["decision"])
+    check("gain H1", fr(kd["gain_vs_best"] * 100, 1) in text, fr(kd["gain_vs_best"] * 100, 1))
+    check("n traj dégradées", f"{kd['n_degraded_trajectories']} trajectoires" in text, str(kd["n_degraded_trajectories"]))
+    for m in ("fixed", "confidence", "learned"):
+        rr = [r for r in kan["means_degraded"] if r["method"] == m]
+        e = sum(r["mean_l2_px"] for r in rr) / len(rr)
+        g = sum(r["coverage_gap_pp"] for r in rr) / len(rr)
+        check(f"kitti err {m}", fr(e) in text, fr(e))
+        check(f"kitti gap {m}", fr(g) in text, fr(g))
+    check("hash csv kitti", hashlib.sha256((t / f"kitti_test_raw_{kr}.csv").read_bytes()).hexdigest() in text, "")
     return res
 
 

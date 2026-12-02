@@ -38,8 +38,14 @@ Le bandeau « SIMULATION » est permanent. Les runs sont écrits sous `results/r
 ```
 Les checkpoints et `results/` ne sont pas versionnés ; les SHA-256 attendus sont dans `configs/protocol/experiments_v1.yaml`. Les exports qui fondent l'article sont dans `paper/tables/` et `paper/figures/`. Relancer le test produit un nouveau run : la valeur de référence reste le run `6c1c41e33bf46acb` du journal.
 
-## Données réelles (KITTI) — étape bloquée par l'accès aux données
-1. Créer un compte sur le site KITTI et télécharger le jeu *Tracking* : images couleur caméra gauche (`image_02`) et labels d'entraînement (`label_02`). Licence CC BY-NC-SA 3.0 : usage non commercial, ne pas redistribuer.
-2. Décompresser vers `data\raw\kitti\training\image_02\<seq>\*.png` et `data\raw\kitti\training\label_02\<seq>.txt` (séquences 0000 à 0020).
-3. `python -m adas_uncertainty.cli prepare-kitti` écrit `data/interim/kitti_audit.json` (effectifs, anomalies).
-4. Les étapes suivantes (détection, réglage sur validation, entraînement, évaluation unique sur les séquences de test de `configs/protocol/splits_v1.json`) ne sont pas encore implémentées en ligne de commande : voir `docs/preuve-phases/phase-06.md`. Le split est déjà scellé.
+## Données réelles (KITTI Tracking)
+1. Télécharger (compte KITTI, licence CC BY-NC-SA 3.0, non redistribuable) `data_tracking_image_2.zip` et `data_tracking_label_2.zip`, extraire les dossiers `training/` vers `dataaw\kitti\` (`training\image_02\<seq>\*.png`, `training\label_02\<seq>.txt`).
+2. Pipeline (ordre ; le test est scellé, une seule exécution documentée : run e7ff2fb0c26c32e2) :
+```powershell
+.\.venv\Scripts\python.exe -m adas_uncertainty.cli prepare-kitti        # audit + splits_v2 si absent
+.\.venv\Scripts\python.exe -m adas_uncertainty.cli detect-kitti         # détecteur figé, caches hashés
+.\.venv\Scripts\python.exe -m adas_uncertainty.cli train-kitti          # réglage validation, MLP train, protocole scellé (à commiter)
+.\.venv\Scripts\python.exe -m adas_uncertainty.cli evaluate-kitti --split test --confirm-sealed
+.\.venv\Scripts\python.exe -m adas_uncertainty.cli analyze-kitti --run-id <run_id>
+```
+Les hashes attendus sont dans `configs/protocol/experiments_kitti_v1.yaml`. Un réentraînement GPU ne redonne pas les mêmes poids bit à bit : relancer `train-kitti` change les hashes et invalide le scellement.

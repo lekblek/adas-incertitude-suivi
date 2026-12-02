@@ -15,7 +15,7 @@
 
 ## Lancement local
 
-Le code, les configurations, l'interface Angular, l'API FastAPI, le simulateur et les exports de l'article existent. Installation, lancement, vérifications et reproduction : [docs/replication.md](docs/replication.md). État des phases : [docs/etat-avancement.md](docs/etat-avancement.md). Article (simulation seule, résultat négatif pour H2 ; données réelles non évaluées) : [paper/article.md](paper/article.md). Les jeux de données et poids ne sont pas versionnés.
+Le code, les configurations, l'interface Angular, l'API FastAPI, le simulateur et les exports de l'article existent. Installation, lancement, vérifications et reproduction : [docs/replication.md](docs/replication.md). État des phases : [docs/etat-avancement.md](docs/etat-avancement.md). Article (H2 en simulation et H1 sur KITTI : deux résultats négatifs) : [paper/article.md](paper/article.md). Les jeux de données et poids ne sont pas versionnés.
 
 ## Périmètre et utilisation
 

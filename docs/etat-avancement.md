@@ -12,10 +12,10 @@ Dernière mise à jour : 2026-12-02, après la phase 06 partielle. Dernier commi
 | 04 API FastAPI | terminée | `phase-04.md` |
 | 05 Angular | terminée (simulation, runs ; réel = écran vide) | phase-05.md |
 | 06 KITTI + split | terminée (split v2 amendé avant résultat) ; H1 réel : non soutenue | phase-06.md |
-| 07 R appris | terminée sur simulation (réel : attente KITTI) | phase-07.md |
+| 07 R appris | terminée (simulation et KITTI) | phase-07.md |
 | 08 comparaisons | terminée sur simulation | phase-08.md |
 | 09 stats et figures | terminée sur simulation | phase-09.md |
-| 10 article | terminé sur simulation (H1 réel non évalué) | phase-10.md |
+| 10 article | terminé (simulation + KITTI, résultats négatifs) | phase-10.md |
 | 11 réplication | partielle (doc écrite, installation propre non testée) | phase-11.md |
 
 ## Environnement
