@@ -59,6 +59,34 @@ def _cmd_detect_kitti(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_train_kitti(args: argparse.Namespace) -> int:
+    from adas_uncertainty.pipeline_kitti import seal_kitti, train_kitti
+
+    res = train_kitti(Path(args.models_root), Path(args.tuned))
+    print("seuil dégradé (validation):", res["degraded_score_threshold"], "| réglage:", res["tuned"]["q"],
+          res["tuned"]["fixed"], res["tuned"]["confidence"], "| boîtes train/val:", res["n_train_boxes"], res["n_val_boxes"])
+    print("NLL val détection par graine:", res["learned_val_nll_detection"])
+    seal_kitti(Path(args.models_root), Path(args.tuned), Path(args.protocol))
+    print("protocole écrit (à COMMITER avant evaluate-kitti):", args.protocol)
+    return 0
+
+
+def _cmd_evaluate_kitti(args: argparse.Namespace) -> int:
+    from adas_uncertainty.pipeline_kitti import evaluate_kitti
+
+    print("run:", evaluate_kitti(Path(args.protocol), args.split, Path(args.out_root), args.confirm_sealed))
+    return 0
+
+
+def _cmd_analyze_kitti(args: argparse.Namespace) -> int:
+    from adas_uncertainty.evaluation.analysis_kitti import analyze_kitti
+
+    a = analyze_kitti(Path(args.runs_root) / args.run_id, Path(args.protocol), Path(args.paper_dir))
+    for k, v in a["decisions"].items():
+        print(k, "->", v["decision"], v.get("reason", ""))
+    return 0
+
+
 def _cmd_train_sim(args: argparse.Namespace) -> int:
     from adas_uncertainty.pipeline_sim import run_pipeline
 
@@ -173,6 +201,23 @@ def register(sub: Any) -> None:
     dk.add_argument("--score-threshold", type=float, default=0.3)
     dk.add_argument("--device", default="cuda")
     dk.set_defaults(func=_cmd_detect_kitti)
+    tk = sub.add_parser("train-kitti", help="régler (validation) + entraîner (train) + sceller, KITTI v2")
+    tk.add_argument("--models-root", default="results/models")
+    tk.add_argument("--tuned", default="configs/tracking/tuned_kitti_v1.yaml")
+    tk.add_argument("--protocol", default="configs/protocol/experiments_kitti_v1.yaml")
+    tk.set_defaults(func=_cmd_train_kitti)
+    ek = sub.add_parser("evaluate-kitti", help="évaluer selon le protocole KITTI scellé")
+    ek.add_argument("--protocol", default="configs/protocol/experiments_kitti_v1.yaml")
+    ek.add_argument("--split", choices=["validation", "test"], required=True)
+    ek.add_argument("--out-root", default="results/runs")
+    ek.add_argument("--confirm-sealed", action="store_true")
+    ek.set_defaults(func=_cmd_evaluate_kitti)
+    ak = sub.add_parser("analyze-kitti", help="statistiques H1 d'un run KITTI")
+    ak.add_argument("--run-id", required=True)
+    ak.add_argument("--protocol", default="configs/protocol/experiments_kitti_v1.yaml")
+    ak.add_argument("--runs-root", default="results/runs")
+    ak.add_argument("--paper-dir", default="paper")
+    ak.set_defaults(func=_cmd_analyze_kitti)
     r = sub.add_parser("run", help="exécuter les filtres sur une scène simulée")
     r.add_argument("--config", required=True, help="YAML d'expérience (configs/tracking/*.yaml)")
     r.add_argument("--out-root", default="results/runs")
