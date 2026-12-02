@@ -10,10 +10,13 @@ Dernière mise à jour : 2026-12-02, après la phase 01. Dernier commit : voir `
 | 02 filtres + éval basique | terminée (A et B) | `docs/preuve-phases/phase-02.md` |
 | 03 détecteur figé | partielle (chaîne OK, clip réel en attente KITTI) | `phase-03.md` |
 | 04 API FastAPI | terminée | `phase-04.md` |
-| 05 Angular | **à faire (prochaine)** | |
+| 05 Angular | à faire (reportée après 07-09 sur simulation) | |
 | 06 KITTI + split | à faire (nécessite l'accès KITTI) | |
-| 07 R appris | à faire | |
-| 08–11 | à faire | |
+| 07 R appris | terminée sur simulation (réel : attente KITTI) | phase-07.md |
+| 08 comparaisons | terminée sur simulation | phase-08.md |
+| 09 stats et figures | terminée sur simulation | phase-09.md |
+| 10 article | à faire | |
+| 11 réplication | à faire | |
 
 ## Environnement
 Python 3.12.10 dans `.venv` (PyTorch 2.11.0+cu128, CUDA OK), Node 24.22.3. Lock : `backend/requirements-lock.txt`.
