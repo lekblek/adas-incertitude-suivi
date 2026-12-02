@@ -6,7 +6,7 @@ Windows 11, PowerShell. Python 3.12 (`>=3.12,<3.13`), Node 24, GPU NVIDIA option
 ```powershell
 cd C:\Users\blek\Documents\projects\adas-incertitude-suivi
 py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r backend\requirements-lock.txt
+.\.venv\Scripts\python.exe -m pip install -r backend\requirements-lock.txt --extra-index-url https://download.pytorch.org/whl/cu128
 .\.venv\Scripts\python.exe -m pip install -e backend --no-deps
 cd frontend; npm ci; cd ..
 ```
