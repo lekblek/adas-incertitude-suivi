@@ -35,3 +35,7 @@ Chaque entrée est interrogée sur Crossref (DOI) ou l'API arXiv ; le fichier `r
 
 ## Contrôle complémentaire des versions publiées (2 décembre 2026)
 Requêtes Crossref par titre (sans identifiant personnel). **Confirmées par DOI** : ByteTrack (ECCV 2022), OC-SORT (CVPR 2023), AB3DMOT (IROS 2020), Chiu et al. (ICRA 2021 ; le titre publié diffère légèrement de la version arXiv). **Sans DOI Crossref, vérifiées sur les pages officielles des actes (2 déc. 2026)** : Backprop KF (NeurIPS 2016, papers.nips.cc), Kendall & Gal (NeurIPS 2017, papers.nips.cc), Guo et al. (ICML 2017, PMLR 70:1321-1330), PyTorch (NeurIPS 2019, papers.nips.cc). **Adam (ICLR 2015)** : seule source disponible = champ « comment » des auteurs sur arXiv (« Published as a conference paper at the 3rd International Conference for Learning Representations, San Diego, 2015 ») ; les pages ICLR/OpenReview n'ont pas pu être lues (404 / contrôle anti-robot) ; à confirmer à la main. Les références du manuscrit pointent vers les versions arXiv citées.
+
+## Ajouts du 2 déc. 2026 (vérifiés Crossref : titre, auteurs, venue, pages, année concordent)
+- `lin2017` — Lin et al., Feature Pyramid Networks for Object Detection, CVPR 2017, pp. 936–944, DOI 10.1109/CVPR.2017.106 — rôle : backbone FPN du détecteur.
+- `he2016` — He et al., Deep Residual Learning for Image Recognition, CVPR 2016, pp. 770–778, DOI 10.1109/CVPR.2016.90 — rôle : ResNet-50 du détecteur.

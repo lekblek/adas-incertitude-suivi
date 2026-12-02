@@ -13,7 +13,7 @@ L'article d'origine `paper/article.md` est conservé tel quel.
 | `manuscript/templates/` | `reference.docx` (styles Word), `ieee.csl` (style IEEE, dépôt officiel CSL) |
 | `figures/svg`, `figures/png` | 5 figures × 2 langues, vectoriel + 300 dpi |
 | `tables/` | Tableaux Markdown FR/EN, valeurs `{{clé}}` (JSON), sensibilité à Q, diagnostics |
-| `bibliography/` | `references.bib`, `references-verification.md` (27/27 vérifiées Crossref/arXiv) |
+| `bibliography/` | `references.bib`, `references-verification.md` (29/29 vérifiées Crossref/arXiv) |
 | `supplementary-materials/checkpoints/` | 10 points de contrôle (≈10 Ko) + `SHA256SUMS.txt` |
 | `reproducibility/` | Scripts des analyses complémentaires (sensibilité à Q, diagnostics, KITTI, synthèse E1–E3) |
 | `reviews/` | Audit, revue interne, corrections, validation finale |

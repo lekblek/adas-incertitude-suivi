@@ -83,7 +83,7 @@ Figure 1 summarises the test bed. The three comparators differ **only** in $R_t$
 
 ## 5.2 Detections, association and tracking
 
-On KITTI the detector is a Faster R-CNN [@ren2017] ResNet-50 FPN pre-trained on COCO [@lin2014] (frozen torchvision weights, SHA-256 `258fb6c6…ac384`), "person" class, score threshold 0.3, cached with fingerprints; all three methods read the same cache. **Locked association** (diagnostic, never presented as operational) assigns each detection to the ground-truth identity by IoU ≥ 0.5 and Hungarian assignment [@kuhn1955]; it isolates estimation from association effects. An **online tracker** without ground truth (IoU and Mahalanobis gating, Hungarian assignment, death after 5 consecutive predictions) supports the H3 diagnostic.
+On KITTI the detector is a Faster R-CNN [@ren2017] ResNet-50 [@he2016] FPN [@lin2017] pre-trained on COCO [@lin2014] (frozen torchvision weights, SHA-256 `258fb6c6…ac384`), "person" class, score threshold 0.3, cached with fingerprints; all three methods read the same cache. **Locked association** (diagnostic, never presented as operational) assigns each detection to the ground-truth identity by IoU ≥ 0.5 and Hungarian assignment [@kuhn1955]; it isolates estimation from association effects. An **online tracker** without ground truth (IoU and Mahalanobis gating, Hungarian assignment, death after 5 consecutive predictions) supports the H3 diagnostic.
 
 ## 5.3 Experimental protocol
 
@@ -190,6 +190,22 @@ Three observations emerge. (1) The network yields no pre-registered gain in simu
 # 9. Comparison with existing work
 
 Our results do not contradict work that learns filter components [@revach2022; @haarnoja2016] or adapts measurement noise [@ulreich2024]: those address other settings (partially known dynamics, 3D, different metrics and datasets) and we did not reproduce their methods. The limited novelty is a pre-registered, controlled 2D-pixel test against a score-based confidence rule in which the advantage does not appear. No numerical comparison with the literature is given since protocols are not aligned.
+
+Table 6 positions this study against the closest related work. Characterisations are conservative, based on the titles and abstracts of the cited papers, and do not reproduce their results.
+
+| Work | Learned component | Output used by the filter | Setting | Comparison with a score-based rule |
+|---|---|---|---|---|
+| Mehra [@mehra1970] | none (adaptive estimation) | noise covariances | linear systems | not applicable |
+| KalmanNet [@revach2022] | gain (RNN) | Kalman gain | partially known dynamics | not studied |
+| Klein et al. [@klein2022] | gain network and uncertainty | state uncertainty | data-driven filtering | not studied |
+| Backprop KF [@haarnoja2016] | noise models, end to end | measurement and process noise | vision-based state estimation | not studied |
+| Ulreich et al. [@ulreich2024] | adaptive measurement noise | measurement noise | 3D tracking | not detailed here |
+| SORT, Deep SORT, ByteTrack, OC-SORT [@bewley2016; @wojke2017; @zhang2022; @cao2023] | none | fixed noise (score used for association) | 2D multi-object tracking | not applicable |
+| AB3DMOT, Chiu et al. [@weng2020; @chiu2021] | none or probabilistic | fixed or estimated covariances | 3D tracking | not detailed here |
+| Kendall and Gal [@kendall2017]; Nix and Weigend [@nix1994] | variance regression | predictive variance | regression, vision | not applicable |
+| **This study** | diagonal R from detection features (MLP) | R only; Q, P0, detector shared | 2D pixels, simulation and KITTI | yes, sealed protocol |
+
+: Table 6. Related work compared with this study. "Not studied" and "not detailed here" mean that we did not verify the point, not that the work lacks it.
 
 # 10. Limitations
 

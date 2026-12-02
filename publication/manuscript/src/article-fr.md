@@ -83,7 +83,7 @@ La Figure 1 résume le banc d'essai. Les trois comparateurs diffèrent **uniquem
 
 ## 5.2 Détections, association et suivi
 
-Sur KITTI, le détecteur est un Faster R-CNN [@ren2017] ResNet-50 FPN préentraîné sur COCO [@lin2014] (poids torchvision figés, empreinte SHA-256 `258fb6c6…ac384`), classe « personne », seuil de score 0,3, mis en cache avec empreinte ; les trois méthodes lisent le même cache. L'**association verrouillée** (diagnostique, jamais présentée comme opérationnelle) attribue chaque détection à l'identité vérité par IoU ≥ 0,5 et affectation hongroise [@kuhn1955] ; elle isole l'estimation de l'effet de l'association. Un **suivi en ligne** sans vérité terrain (IoU et portes de Mahalanobis, affectation hongroise, mort après 5 prédictions consécutives) sert au diagnostic H3.
+Sur KITTI, le détecteur est un Faster R-CNN [@ren2017] ResNet-50 [@he2016] FPN [@lin2017] préentraîné sur COCO [@lin2014] (poids torchvision figés, empreinte SHA-256 `258fb6c6…ac384`), classe « personne », seuil de score 0,3, mis en cache avec empreinte ; les trois méthodes lisent le même cache. L'**association verrouillée** (diagnostique, jamais présentée comme opérationnelle) attribue chaque détection à l'identité vérité par IoU ≥ 0,5 et affectation hongroise [@kuhn1955] ; elle isole l'estimation de l'effet de l'association. Un **suivi en ligne** sans vérité terrain (IoU et portes de Mahalanobis, affectation hongroise, mort après 5 prédictions consécutives) sert au diagnostic H3.
 
 ## 5.3 Protocole expérimental
 
@@ -190,6 +190,22 @@ Trois constats se dégagent. (1) Le réseau n'apporte pas de gain pré-enregistr
 # 9. Comparaison avec les travaux existants
 
 Nos résultats ne contredisent pas les travaux qui apprennent des composantes du filtre [@revach2022; @haarnoja2016] ou qui adaptent le bruit de mesure [@ulreich2024] : ceux-ci portent sur d'autres cadres (dynamiques partiellement connues, 3D, métriques et jeux différents) et nous n'avons pas reproduit leurs méthodes. Le point nouveau, limité, est un test pré-enregistré, contrôlé en 2D pixels, face à une règle de confiance fondée sur le score, dans lequel l'avantage ne se manifeste pas. Aucune comparaison chiffrée avec la littérature n'est donnée, les protocoles n'étant pas alignés.
+
+Le tableau 6 situe cette étude par rapport aux travaux les plus proches. Les caractérisations sont prudentes, fondées sur les titres et résumés des articles cités, et ne reproduisent pas leurs résultats.
+
+| Travail | Composante apprise | Sortie utilisée par le filtre | Cadre | Comparaison à une règle fondée sur le score |
+|---|---|---|---|---|
+| Mehra [@mehra1970] | aucune (estimation adaptative) | covariances de bruit | systèmes linéaires | sans objet |
+| KalmanNet [@revach2022] | gain (RNN) | gain de Kalman | dynamiques partiellement connues | non étudié |
+| Klein et al. [@klein2022] | réseau de gain et incertitude | incertitude d'état | filtrage guidé par les données | non étudié |
+| Backprop KF [@haarnoja2016] | modèles de bruit, de bout en bout | bruit de mesure et de processus | estimation d'état par vision | non étudié |
+| Ulreich et al. [@ulreich2024] | bruit de mesure adaptatif | bruit de mesure | suivi 3D | non détaillé ici |
+| SORT, Deep SORT, ByteTrack, OC-SORT [@bewley2016; @wojke2017; @zhang2022; @cao2023] | aucune | bruit fixe (score utilisé pour l'association) | suivi multi-objets 2D | sans objet |
+| AB3DMOT, Chiu et al. [@weng2020; @chiu2021] | aucune ou probabiliste | covariances fixes ou estimées | suivi 3D | non détaillé ici |
+| Kendall et Gal [@kendall2017] ; Nix et Weigend [@nix1994] | régression de variance | variance prédictive | régression, vision | sans objet |
+| **Cette étude** | R diagonale depuis les caractéristiques de détection (MLP) | R seulement ; Q, P0, détecteur partagés | 2D pixels, simulation et KITTI | oui, protocole scellé |
+
+: Tableau 6. Travaux voisins comparés à cette étude. « Non étudié » et « non détaillé ici » signifient que nous n'avons pas vérifié le point, non que le travail en soit dépourvu.
 
 # 10. Limites de l'étude
 
